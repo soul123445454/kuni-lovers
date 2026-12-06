@@ -1,0 +1,23 @@
+{
+  "name": "kuni-shop",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "KUNI.LOVERS online shop with admin panel and QPay",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.15.15",
+    "bcryptjs": "^3.0.2",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^17.2.3",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "nodemailer": "^7.0.10"
+  }
+}

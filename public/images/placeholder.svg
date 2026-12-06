@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" role="img" aria-label="Зураггүй">
+  <rect width="600" height="800" fill="#efefef"/>
+  <g fill="none" stroke="#c8c8c8" stroke-width="2">
+    <rect x="210" y="300" width="180" height="200" rx="14"/>
+    <circle cx="265" cy="355" r="14"/>
+    <path d="M210 470l55-60 45 45 35-30 45 55"/>
+  </g>
+  <text x="300" y="560" font-family="Georgia, serif" font-size="22" fill="#a9a9a9" text-anchor="middle">KUNI.LOVERS</text>
+</svg>

@@ -1,0 +1,990 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>KUNI.LOVERS — Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#292929;--muted:#7b7b7b;--paper:#f4f4f4;--line:#e3e3e3;--dark:#555;--white:#fff;--ok:#2f7a4f;--warn:#a5711f;--danger:#a33a3a;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid #333;outline-offset:2px;border-radius:4px}
+.hidden{display:none!important}
+
+.top{background:var(--dark);color:#fff;text-align:center;padding:9px;font-size:10.5px;letter-spacing:2px}
+.ahead{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:30}
+.ahead-in{max-width:1200px;margin:auto;padding:16px 22px;display:flex;align-items:center;gap:18px;justify-content:space-between}
+.logo{font:600 22px 'Playfair Display',serif;letter-spacing:2.5px;white-space:nowrap}
+.logo b{color:#888}
+.ahead nav{display:flex;gap:8px;align-items:center;font-size:12px;flex-wrap:wrap}
+.ahead nav a{padding:8px 12px;border-radius:20px;border:1px solid transparent;color:#555}
+.ahead nav a:hover{border-color:var(--line)}
+.who{font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:8px}
+.pill{background:#f0f0f0;border-radius:20px;padding:4px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#555;font-weight:700}
+.pill.owner{background:#2b2b2b;color:#fff}
+
+.wrap{max-width:1200px;margin:auto;padding:26px 22px 70px}
+.page-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+.page-head h1{font:600 32px 'Playfair Display',serif;margin:4px 0}
+.eyebrow{font-size:10.5px;letter-spacing:2.5px;color:#8a8a8a;font-weight:700;text-transform:uppercase}
+.sub{font-size:12px;color:var(--muted);margin:0}
+
+.tabs{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin-bottom:22px}
+.tab{border:0;background:transparent;padding:11px 15px;font-size:12.5px;color:#757575;cursor:pointer;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab:hover{color:#222}
+.tab.active{color:#222;border-bottom-color:#2b2b2b;font-weight:600}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.card + .card{margin-top:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:#8a8a8a;font-weight:700}
+.field input,.field select,.field textarea{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;background:#fafafa;color:var(--ink);width:100%}
+.field textarea{resize:vertical;min-height:90px;line-height:1.6}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #bbb;outline-offset:0;background:#fff}
+.hint{font-size:11px;color:#9a9a9a;line-height:1.5}
+
+.btn{border:0;background:var(--dark);color:#fff;border-radius:22px;padding:10px 18px;font-size:12.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#333}
+.btn[disabled]{background:#c3c3c3;cursor:progress}
+.btn.ghost{background:#fff;border:1px solid #d6d6d6;color:#333}
+.btn.ghost:hover{background:#f5f5f5}
+.btn.sm{padding:7px 12px;font-size:11.5px;border-radius:16px}
+.btn.danger{background:#fff;color:var(--danger);border:1px solid #e6c9c9}
+.btn.danger:hover{background:#fdf1f1}
+.row-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}
+
+/* login */
+.login{max-width:430px;margin:9vh auto 0;padding:0 18px}
+.login .card{padding:28px}
+.login h1{font:600 28px 'Playfair Display',serif;margin:6px 0 4px}
+.login p.sub{margin-bottom:18px}
+.login .btn{width:100%;margin-top:16px;padding:12px}
+
+/* table */
+.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:var(--r);background:#fff}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:640px}
+th{text-align:left;font-size:10px;letter-spacing:1.3px;text-transform:uppercase;color:#8a8a8a;font-weight:700;padding:11px 13px;border-bottom:1px solid var(--line);background:#fbfbfb;white-space:nowrap}
+td{padding:11px 13px;border-bottom:1px solid #f0f0f0;vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tr:hover td{background:#fcfcfc}
+.thumb{width:44px;height:56px;border-radius:7px;object-fit:cover;background:#eee}
+.cell-name{display:flex;gap:11px;align-items:center;min-width:210px}
+.cell-name b{display:block;font-weight:600;font-size:13px}
+.cell-name span{display:block;font-size:11px;color:#8f8f8f;margin-top:2px}
+.tag{display:inline-block;font-size:10px;letter-spacing:.5px;border-radius:20px;padding:3px 8px;background:#f0f0f0;color:#5a5a5a;white-space:nowrap}
+.tag.green{background:#eaf4ee;color:#2f6b46}
+.tag.gray{background:#eee;color:#777}
+.tag.amber{background:#fbf2e3;color:#8a6117}
+.tag.red{background:#fbecEC;color:#963b3b}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;color:#666}
+.empty{padding:44px 18px;text-align:center;color:#8f8f8f;font-size:12.5px}
+.empty strong{display:block;font:600 18px 'Playfair Display',serif;color:#333;margin-bottom:5px}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.5);display:none;z-index:60;padding:18px;overflow:auto}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.modal{background:#fff;border-radius:18px;width:100%;max-width:900px;margin:auto;box-shadow:0 30px 80px -30px rgba(0,0,0,.6);overflow:hidden}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:18px 22px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;z-index:2}
+.modal-head h2{font:600 22px 'Playfair Display',serif;margin:0}
+.modal-body{padding:22px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 180px);overflow:auto}
+.modal-foot{padding:16px 22px;border-top:1px solid var(--line);display:flex;justify-content:flex-end;gap:10px;background:#fcfcfc}
+.close{border:1px solid var(--line);background:#fff;width:34px;height:34px;border-radius:50%;cursor:pointer;font-size:16px;line-height:1}
+.close:hover{background:#f4f4f4}
+
+.photos{display:flex;gap:10px;flex-wrap:wrap}
+.photo-item{position:relative;width:92px;height:118px;border-radius:10px;overflow:hidden;border:1px solid var(--line);background:#f2f2f2}
+.photo-item img{width:100%;height:100%;object-fit:cover}
+.photo-item button{position:absolute;right:4px;top:4px;width:22px;height:22px;border-radius:50%;border:0;background:rgba(0,0,0,.62);color:#fff;font-size:12px;cursor:pointer;line-height:1}
+.upload{border:1px dashed #cfcfcf;border-radius:10px;width:92px;height:118px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10.5px;color:#8a8a8a;cursor:pointer;text-align:center;padding:6px}
+.upload:hover{border-color:#999;color:#555}
+.upload input{display:none}
+.url-add{display:flex;gap:8px;margin-top:10px}
+.url-add input{flex:1}
+.switch{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#555;padding:7px 0}
+.switch input{width:16px;height:16px;accent-color:#333}
+
+.toast{position:fixed;right:18px;bottom:18px;z-index:90;display:flex;flex-direction:column;gap:8px;max-width:340px}
+.toast div{background:#2b2b2b;color:#fff;padding:11px 15px;border-radius:10px;font-size:12.5px;box-shadow:0 14px 40px -18px #000;animation:in .2s ease}
+.toast div.err{background:#8f3030}
+.toast div.ok{background:#2f6b46}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+.banner{border-radius:10px;padding:10px 13px;font-size:12px;line-height:1.6;margin-top:12px}
+.banner.err{background:#fdeeee;color:#8f2f2f}
+.banner.ok{background:#eef7f0;color:#27633f}
+.banner.info{background:#f1f1f1;color:#555}
+.split{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:var(--r);padding:16px 18px}
+.stat b{display:block;font:600 26px 'Playfair Display',serif}
+.stat span{font-size:11px;color:#8a8a8a;letter-spacing:1px;text-transform:uppercase}
+
+@media(max-width:820px){
+  .grid2,.grid3,.split{grid-template-columns:1fr}
+  .wrap{padding:20px 14px 60px}
+  .ahead-in{padding:13px 15px;flex-wrap:wrap;gap:10px}
+  .who{order:3;width:100%}
+  .modal-body{max-height:calc(100vh - 150px)}
+  .overlay{padding:0}
+  .modal{border-radius:0;min-height:100%}
+}
+</style>
+</head>
+<body>
+<div class="top">KUNI.LOVERS · ADMIN PANEL</div>
+<header class="ahead">
+  <div class="ahead-in">
+    <a class="logo" href="/">KUNI<b>.</b>LOVERS</a>
+    <nav>
+      <a href="/" target="_blank" rel="noopener">Сайт ↗</a>
+      <button class="btn ghost sm hidden" id="logoutBtn" type="button">Гарах</button>
+    </nav>
+    <div class="who hidden" id="who"></div>
+  </div>
+</header>
+
+<!-- LOGIN / SETUP -->
+<section class="login" id="authView">
+  <div class="card">
+    <div class="eyebrow">Admin</div>
+    <h1 id="authTitle">Нэвтрэх</h1>
+    <p class="sub" id="authSub">Бараа, захиалга удирдах хэсэг.</p>
+
+    <form id="loginForm">
+      <div class="field"><label for="lEmail">Имэйл</label><input id="lEmail" type="email" autocomplete="username" required placeholder="admin@kuni.lovers"></div>
+      <div class="field" style="margin-top:12px"><label for="lPass">Нууц үг</label><input id="lPass" type="password" autocomplete="current-password" required placeholder="••••••••"></div>
+      <div id="loginMsg"></div>
+      <button class="btn" type="submit">Нэвтрэх</button>
+    </form>
+
+    <form id="setupForm" class="hidden">
+      <div class="field"><label for="sName">Нэр</label><input id="sName" autocomplete="name" placeholder="Таны нэр"></div>
+      <div class="field" style="margin-top:12px"><label for="sEmail">Имэйл</label><input id="sEmail" type="email" autocomplete="username" required placeholder="admin@kuni.lovers"></div>
+      <div class="field" style="margin-top:12px"><label for="sPass">Нууц үг</label><input id="sPass" type="password" autocomplete="new-password" required minlength="6" placeholder="Доод тал нь 6 тэмдэгт"></div>
+      <div id="setupMsg"></div>
+      <button class="btn" type="submit">Owner бүртгэл үүсгэх</button>
+    </form>
+
+    <form id="inviteForm" class="hidden">
+      <div class="field"><label for="iName">Нэр</label><input id="iName" autocomplete="name" placeholder="Таны нэр"></div>
+      <div class="field" style="margin-top:12px"><label for="iPass">Нууц үг</label><input id="iPass" type="password" autocomplete="new-password" required minlength="6" placeholder="Доод тал нь 6 тэмдэгт"></div>
+      <div id="inviteMsg"></div>
+      <button class="btn" type="submit">Урилга хүлээн авах</button>
+    </form>
+  </div>
+</section>
+
+<!-- APP -->
+<main class="wrap hidden" id="appView">
+  <div class="page-head">
+    <div>
+      <div class="eyebrow">Удирдлага</div>
+      <h1>Admin panel</h1>
+      <p class="sub">Бараа нэмэх, захиалга баталгаажуулах, ажилтны эрх удирдах.</p>
+    </div>
+    <div class="row-actions" id="headActions"></div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab active" data-tab="products">Бараа</button>
+    <button class="tab" data-tab="orders">Захиалга</button>
+    <button class="tab" data-tab="users" data-owner="1">Хэрэглэгч</button>
+    <button class="tab" data-tab="settings">Тохиргоо</button>
+    <button class="tab" data-tab="account">Бүртгэл</button>
+  </div>
+
+  <!-- PRODUCTS -->
+  <section id="tab-products">
+    <div class="page-head" style="margin-bottom:14px">
+      <div><div class="eyebrow">Каталог</div><p class="sub" id="productCount">—</p></div>
+      <button class="btn" id="newProductBtn" type="button">+ Шинэ бараа</button>
+    </div>
+    <div class="table-wrap" id="productsTable"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section id="tab-orders" class="hidden">
+    <div class="page-head" style="margin-bottom:14px">
+      <div><div class="eyebrow">Захиалга</div><p class="sub" id="orderCount">—</p></div>
+      <button class="btn ghost sm" id="reloadOrders" type="button">Сэргээх</button>
+    </div>
+    <div class="table-wrap" id="ordersTable"></div>
+  </section>
+
+  <!-- USERS -->
+  <section id="tab-users" class="hidden">
+    <div class="grid2">
+      <div class="card">
+        <div class="eyebrow">Урилга илгээх</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 4px">Шинэ admin</h2>
+        <p class="hint">Имэйл рүү урилгын линк явна. SMTP тохируулаагүй бол линкийг хуулж өөрөө илгээнэ.</p>
+        <form id="userInviteForm" style="margin-top:14px">
+          <div class="grid2">
+            <div class="field"><label for="uEmail">Имэйл</label><input id="uEmail" type="email" required placeholder="name@mail.com"></div>
+            <div class="field"><label for="uRole">Эрх</label><select id="uRole"><option value="admin">Admin</option><option value="owner">Owner</option></select></div>
+          </div>
+          <button class="btn" style="margin-top:14px" type="submit">Урилга үүсгэх</button>
+        </form>
+        <div id="inviteResult"></div>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Одоогийн хэрэглэгчид</div>
+        <div id="usersList" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="eyebrow">Хүлээгдэж буй урилгууд</div>
+      <div id="invitesList" style="margin-top:12px"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="tab-settings" class="hidden">
+    <div class="split">
+      <div class="card">
+        <div class="eyebrow">Банкны мэдээлэл</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 14px">Шилжүүлэг</h2>
+        <form id="settingsForm">
+          <div class="grid2">
+            <div class="field"><label for="bankName">Банк</label><input id="bankName" name="bank_name"></div>
+            <div class="field"><label for="bankAccount">Дансны дугаар</label><input id="bankAccount" name="bank_account"></div>
+          </div>
+          <div class="field" style="margin-top:12px"><label for="bankHolder">Хүлээн авагч</label><input id="bankHolder" name="bank_holder"></div>
+          <div class="field" style="margin-top:12px"><label for="bankNote">Гүйлгээний утгын заавар</label><input id="bankNote" name="bank_note"></div>
+          <div class="field" style="margin-top:12px"><label for="sitePhone">Утас</label><input id="sitePhone" name="site_phone" placeholder="8800 0000"></div>
+          <div class="field" style="margin-top:12px"><label for="siteIg">Instagram</label><input id="siteIg" name="site_instagram"></div>
+          <div class="field" style="margin-top:12px"><label for="siteAddr">Хаяг (мөрөөр)</label><textarea id="siteAddr" name="site_address"></textarea></div>
+          <div class="field" style="margin-top:12px"><label for="deliveryNote">Хүргэлтийн мэдээлэл</label><textarea id="deliveryNote" name="delivery_note" placeholder="Хүргэлт 24–72 цагийн дотор. Захиалгаар 10–17 хоногт очно."></textarea></div>
+          <button class="btn" style="margin-top:16px" type="submit">Хадгалах</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Систем</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 14px">Төлөв</h2>
+        <div id="systemInfo" class="hint"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ACCOUNT -->
+  <section id="tab-account" class="hidden">
+    <div class="split">
+      <div class="card">
+        <div class="eyebrow">Нууц үг</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 14px">Солих</h2>
+        <form id="passForm">
+          <div class="field"><label for="curPass">Одоогийн нууц үг</label><input id="curPass" type="password" autocomplete="current-password" required></div>
+          <div class="field" style="margin-top:12px"><label for="newPass">Шинэ нууц үг</label><input id="newPass" type="password" autocomplete="new-password" required minlength="6"></div>
+          <button class="btn" style="margin-top:16px" type="submit">Хадгалах</button>
+        </form>
+      </div>
+      <div class="card">
+        <div class="eyebrow">Эрх шилжүүлэх</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 8px">Owner</h2>
+        <p class="hint">Owner эрхийг өөр хэрэглэгчид шилжүүлбэл та admin болж, дахин нэвтэрнэ.</p>
+        <div id="transferBox" style="margin-top:12px"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div class="overlay" id="modal">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 id="modalTitle">Бараа</h2>
+      <button class="close" id="modalClose" type="button" aria-label="Хаах">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot">
+      <button class="btn ghost" id="modalCancel" type="button">Болих</button>
+      <button class="btn" id="modalSave" type="button">Хадгалах</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uidShort = id => String(id || '').slice(0, 8);
+
+const app = {
+  user: null,
+  site: null,
+  products: [],
+  orders: [],
+  users: [],
+  invites: [],
+  tab: 'products',
+  editing: null,
+  images: [],
+  sizes: null,
+  colors: []
+};
+
+function toast(msg, kind = '') {
+  const el = document.createElement('div');
+  el.className = kind;
+  el.textContent = msg;
+  $('#toast').appendChild(el);
+  setTimeout(() => el.remove(), 3800);
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+  let data = {};
+  try { data = await res.json(); } catch {}
+  if (!res.ok) {
+    const err = new Error(data.error || `Алдаа (${res.status})`);
+    err.status = res.status;
+    throw err;
+  }
+  return data;
+}
+
+function img(path) {
+  if (!path) return '/images/placeholder.svg';
+  if (/^(https?:|data:|\/)/.test(path)) return path;
+  return '/' + path.replace(/^\.?\//, '');
+}
+
+/* ---------------- auth ---------------- */
+
+async function boot() {
+  try {
+    const [me, site] = await Promise.all([api('/api/auth/me'), api('/api/site')]);
+    app.site = site;
+
+    const params = new URLSearchParams(location.search);
+    const invite = params.get('invite');
+
+    if (invite) {
+      const info = await api(`/api/auth/invite/${encodeURIComponent(invite)}`);
+      showAuth('invite', info);
+      return;
+    }
+    if (me.user) {
+      app.user = me.user;
+      startApp();
+      return;
+    }
+    showAuth(site.needsSetup ? 'setup' : 'login');
+  } catch (err) {
+    showAuth('login');
+    $('#loginMsg').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
+  }
+}
+
+function showAuth(mode, info) {
+  $('#appView').classList.add('hidden');
+  $('#authView').classList.remove('hidden');
+  $('#logoutBtn').classList.add('hidden');
+  $('#who').classList.add('hidden');
+  $('#loginForm').classList.add('hidden');
+  $('#setupForm').classList.add('hidden');
+  $('#inviteForm').classList.add('hidden');
+
+  if (mode === 'setup') {
+    $('#authTitle').textContent = 'Owner бүртгэл';
+    $('#authSub').textContent = 'Сайтыг анх удаа ажиллуулж байна. Owner бүртгэлээ үүсгэнэ үү.';
+    $('#setupForm').classList.remove('hidden');
+    $('#sEmail').focus();
+  } else if (mode === 'invite') {
+    $('#authTitle').textContent = 'Урилга хүлээн авах';
+    $('#authSub').textContent = `${info.email} · ${info.role === 'owner' ? 'Owner' : 'Admin'} эрх`;
+    $('#inviteForm').classList.remove('hidden');
+    $('#inviteForm').dataset.token = new URLSearchParams(location.search).get('invite');
+    $('#iName').value = info.email.split('@')[0];
+    $('#iPass').focus();
+  } else {
+    $('#authTitle').textContent = 'Нэвтрэх';
+    $('#authSub').textContent = 'Бараа, захиалга удирдах хэсэг.';
+    $('#loginForm').classList.remove('hidden');
+    $('#lEmail').focus();
+  }
+}
+
+$('#loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  $('#loginMsg').innerHTML = '';
+  btn.disabled = true;
+  try {
+    const r = await api('/api/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('#lEmail').value, password: $('#lPass').value })
+    });
+    app.user = r.user;
+    startApp();
+  } catch (err) {
+    $('#loginMsg').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
+$('#setupForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  $('#setupMsg').innerHTML = '';
+  btn.disabled = true;
+  try {
+    const r = await api('/api/setup', {
+      method: 'POST',
+      body: JSON.stringify({ name: $('#sName').value, email: $('#sEmail').value, password: $('#sPass').value })
+    });
+    app.user = r.user;
+    startApp();
+  } catch (err) {
+    $('#setupMsg').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
+$('#inviteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  $('#inviteMsg').innerHTML = '';
+  btn.disabled = true;
+  try {
+    const r = await api('/api/auth/accept-invite', {
+      method: 'POST',
+      body: JSON.stringify({
+        token: e.currentTarget.dataset.token,
+        name: $('#iName').value,
+        password: $('#iPass').value
+      })
+    });
+    app.user = r.user;
+    history.replaceState(null, '', '/admin');
+    startApp();
+  } catch (err) {
+    $('#inviteMsg').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
+$('#logoutBtn').addEventListener('click', async () => {
+  await api('/api/auth/logout', { method: 'POST' }).catch(() => {});
+  location.reload();
+});
+
+/* ---------------- app shell ---------------- */
+
+function startApp() {
+  $('#authView').classList.add('hidden');
+  $('#appView').classList.remove('hidden');
+  $('#logoutBtn').classList.remove('hidden');
+  $('#who').classList.remove('hidden');
+  const isOwner = app.user.role === 'owner';
+  $('#who').innerHTML = `<span>${esc(app.user.name || app.user.email)}</span><span class="pill ${isOwner ? 'owner' : ''}">${isOwner ? 'Owner' : 'Admin'}</span>`;
+  $$('[data-owner]').forEach(el => el.classList.toggle('hidden', !isOwner));
+  if (!isOwner && app.tab === 'users') app.tab = 'products';
+  switchTab(app.tab);
+  loadProducts();
+  loadOrders();
+  if (isOwner) { loadUsers(); loadInvites(); }
+  loadSettings();
+  api('/api/site').then(s => { app.site = s; renderSystemInfo(); }).catch(() => {});
+}
+
+$('#tabs').addEventListener('click', (e) => {
+  const t = e.target.closest('.tab');
+  if (!t || t.classList.contains('hidden')) return;
+  switchTab(t.dataset.tab);
+});
+
+function switchTab(name) {
+  app.tab = name;
+  $$('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === name));
+  ['products', 'orders', 'users', 'settings', 'account'].forEach(k => {
+    const el = document.getElementById('tab-' + k);
+    if (el) el.classList.toggle('hidden', k !== name);
+  });
+  if (name === 'orders') loadOrders();
+  if (name === 'users') { loadUsers(); loadInvites(); }
+  if (name === 'settings') loadSettings();
+  if (name === 'account') renderTransfer();
+}
+
+/* ---------------- products ---------------- */
+
+async function loadProducts() {
+  try {
+    app.products = await api('/api/admin/products');
+    renderProducts();
+  } catch (err) {
+    if (err.status === 401) return location.reload();
+    $('#productsTable').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+function renderProducts() {
+  const list = app.products;
+  $('#productCount').textContent = `${list.length} бүтээгдэхүүн · нийтэд шууд харагдана`;
+  if (!list.length) {
+    $('#productsTable').innerHTML = `<div class="empty"><strong>Бараа алга</strong>“+ Шинэ бараа” товчоор эхлүүлээрэй.</div>`;
+    return;
+  }
+  $('#productsTable').innerHTML = `<table>
+    <thead><tr><th></th><th>Бараа</th><th>Ангилал</th><th>Үнэ</th><th>Төлөв</th><th>Эрэмбэ</th><th></th></tr></thead>
+    <tbody>${list.map(p => `<tr>
+      <td><img class="thumb" src="${esc(img(p.images && p.images[0]))}" alt=""></td>
+      <td><div class="cell-name"><div><b>${esc(p.name)}</b><span>${p.sizeText ? esc(p.sizeText) : 'Размер заагаагүй'}</span></div></div></td>
+      <td>${p.category === 'shoes' ? 'Гутал' : p.category === 'clothes' ? 'Хувцас' : 'Гоёл'}</td>
+      <td>${esc(p.price)}${p.oldPrice ? `<div class="hint" style="text-decoration:line-through">${esc(p.oldPrice)}</div>` : ''}</td>
+      <td>${p.soldOut ? '<span class="tag red">Дууссан</span>' : '<span class="tag green">Бэлэн</span>'}${p.isNew ? ' <span class="tag amber">Шинэ</span>' : ''}${p.badge && p.badge !== 'Шинэ' ? ` <span class="tag">${esc(p.badge)}</span>` : ''}</td>
+      <td class="mono">${Number(p.sortOrder || 0)}</td>
+      <td><div class="row-actions">
+        <button class="btn ghost sm" data-edit="${esc(p.id)}">Засах</button>
+        <button class="btn danger sm" data-del="${esc(p.id)}">Устгах</button>
+      </div></td>
+    </tr>`).join('')}</tbody></table>`;
+}
+
+$('#productsTable').addEventListener('click', async (e) => {
+  const ed = e.target.closest('[data-edit]');
+  if (ed) return openProduct(ed.dataset.edit);
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const p = app.products.find(x => x.id === del.dataset.del);
+    if (!p) return;
+    if (!confirm(`“${p.name}” барааг устгах уу?`)) return;
+    try {
+      await api(`/api/admin/products/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+      toast('Бараа устгагдлаа', 'ok');
+      loadProducts();
+    } catch (err) { toast(err.message, 'err'); }
+  }
+});
+
+$('#newProductBtn').addEventListener('click', () => openProduct(null));
+
+function openProduct(id) {
+  const p = id ? app.products.find(x => x.id === id) : null;
+  app.editing = p;
+  app.images = p ? [...(p.images || [])] : [];
+  app.sizes = p && p.sizes ? p.sizes : null;
+  app.colors = p ? [...(p.colors || [])] : [];
+
+  if (p) {
+    app.colors = p.colors || [];
+    app.sizes = p.sizes || null;
+  }
+
+  $('#modalTitle').textContent = p ? 'Бараа засах' : 'Шинэ бараа';
+  $('#modalBody').innerHTML = productForm(p);
+  $('#modal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+  renderPhotos();
+
+  $('#addUrlBtn').addEventListener('click', addImageUrl);
+  $('#pName').focus();
+}
+
+function productForm(p) {
+  const v = (k, d = '') => p && p[k] != null ? p[k] : d;
+  return `
+  <div class="grid2">
+    <div class="field"><label for="pName">Нэр *</label><input id="pName" value="${esc(v('name'))}" placeholder="Жишээ: Цагаан сувдан өсгийт"></div>
+    <div class="field"><label for="pCategory">Ангилал</label><select id="pCategory">
+      <option value="clothes" ${p && p.category === 'clothes' ? 'selected' : ''}>Хувцас</option>
+      <option value="shoes" ${p && p.category === 'shoes' ? 'selected' : ''}>Гутал</option>
+      <option value="accessories" ${p && p.category === 'accessories' ? 'selected' : ''}>Гоёл</option>
+    </select></div>
+  </div>
+  <div class="grid3">
+    <div class="field"><label for="pPrice">Үнэ *</label><input id="pPrice" value="${esc(v('price'))}" placeholder="55,000₮"></div>
+    <div class="field"><label for="pOld">Хуучин үнэ</label><input id="pOld" value="${esc(v('oldPrice'))}" placeholder="75,000₮"></div>
+    <div class="field"><label for="pBadge">Шошго</label><input id="pBadge" value="${esc(v('badge'))}" placeholder="Хямдрал"></div>
+  </div>
+  <div class="field"><label for="pDesc">Тайлбар</label><textarea id="pDesc" placeholder="Барааны дэлгэрэнгүй тайлбар">${esc(v('description'))}</textarea></div>
+  <div class="grid2">
+    <div class="field"><label for="pSizeText">Размер (текст)</label><input id="pSizeText" value="${esc(v('sizeText'))}" placeholder="Free size / 36–38 (цагаан)"></div>
+    <div class="field"><label for="pColors">Өнгө (таслалаар)</label><input id="pColors" value="${esc((p && p.colors || []).join(', '))}" placeholder="Цагаан, Хар"></div>
+  </div>
+  <div class="grid2">
+    <div class="field"><label for="pSizes">Размерууд (сонголтоор)</label><textarea id="pSizes" placeholder="Цагаан: 36, 37, 38&#10;Хар: 35, 39">${esc(sizesText(app.sizes))}</textarea><span class="hint">Мөр бүр “Өнгө: 36, 37” эсвэл зөвхөн “S, M, L”. Хоосон бол размерын товч гарахгүй.</span></div>
+    <div class="field"><label for="pAvail">Бэлэн байдал</label><input id="pAvail" value="${esc(v('availability'))}" placeholder="2 салбарт бэлэн"><label for="pStock" style="margin-top:8px">Үлдэгдэл</label><input id="pStock" value="${esc(v('stock'))}" placeholder="Хар 35/39 үлдсэн"></div>
+  </div>
+  <div>
+    <label style="font-size:10.5px;letter-spacing:1.4px;text-transform:uppercase;color:#8a8a8a;font-weight:700">Зургууд</label>
+    <div class="photos" id="photos" style="margin-top:8px"></div>
+    <div class="url-add">
+      <input id="imgUrl" placeholder="https://… зурагны холбоос">
+      <button class="btn ghost sm" id="addUrlBtn" type="button">Холбоос нэмэх</button>
+    </div>
+    <span class="hint">Эхний зураг каталогт харагдана. 4.5MB хүртэл.</span>
+  </div>
+  <div class="grid2">
+    <div>
+      <label class="switch"><input type="checkbox" id="pNew" ${p && p.isNew ? 'checked' : ''}> Шинэ бараа гэж тэмдэглэх</label>
+      <label class="switch"><input type="checkbox" id="pOut" ${p && p.soldOut ? 'checked' : ''}> Дууссан (захиалга хаах)</label>
+    </div>
+    <div class="field"><label for="pSort">Эрэмбэ (бага нь эхэнд)</label><input id="pSort" type="number" value="${Number(v('sortOrder', 0))}"></div>
+  </div>`;
+}
+
+function sizesText(s) {
+  if (!s) return '';
+  if (Array.isArray(s)) return s.join(', ');
+  return Object.entries(s).map(([c, arr]) => `${c}: ${arr.join(', ')}`).join('\n');
+}
+
+function parseSizes(text) {
+  const lines = String(text || '').split('\n').map(l => l.trim()).filter(Boolean);
+  if (!lines.length) return null;
+  if (lines.every(l => l.includes(':'))) {
+    const out = {};
+    for (const l of lines) {
+      const i = l.indexOf(':');
+      const key = l.slice(0, i).trim();
+      const arr = l.slice(i + 1).split(',').map(x => x.trim()).filter(Boolean);
+      if (key && arr.length) out[key] = arr;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+  return lines.join(',').split(',').map(x => x.trim()).filter(Boolean);
+}
+
+function updateSizeHint() {}
+
+function renderPhotos() {
+  const box = $('#photos');
+  if (!box) return;
+  box.innerHTML = app.images.map((src, i) => `<div class="photo-item">
+    <img src="${esc(img(src))}" alt="">
+    <button type="button" data-rm-img="${i}" aria-label="Зураг устгах">✕</button>
+  </div>`).join('') +
+  `<label class="upload"><input id="pImages" type="file" accept="image/*" multiple>＋<span>Зураг нэмэх</span></label>`;
+
+  $('#pImages').addEventListener('change', uploadFiles);
+  box.querySelectorAll('[data-rm-img]').forEach(b => b.addEventListener('click', () => {
+    app.images.splice(Number(b.dataset.rmImg), 1);
+    renderPhotos();
+  }));
+}
+
+async function uploadFiles(e) {
+  const files = [...(e.target.files || [])];
+  for (const f of files) {
+    if (f.size > 4.5 * 1024 * 1024) { toast(`${f.name}: 4.5MB-аас том`, 'err'); continue; }
+    try {
+      const dataUrl = await readAsDataURL(f);
+      const r = await api('/api/admin/media', { method: 'POST', body: JSON.stringify({ dataUrl }) });
+      app.images.push(r.url);
+      renderPhotos();
+      toast('Зураг нэмэгдлээ', 'ok');
+    } catch (err) { toast(err.message, 'err'); }
+  }
+  e.target.value = '';
+}
+
+function addImageUrl() {
+  const v = $('#imgUrl').value.trim();
+  if (!v) return;
+  if (!/^(https?:\/\/|\/|images\/)/.test(v)) return toast('Холбоос буруу байна', 'err');
+  app.images.push(v);
+  $('#imgUrl').value = '';
+  renderPhotos();
+}
+
+function readAsDataURL(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => resolve(fr.result);
+    fr.onerror = reject;
+    fr.readAsDataURL(file);
+  });
+}
+
+function closeModal() {
+  $('#modal').classList.remove('open');
+  document.body.style.overflow = '';
+  app.editing = null;
+  app.images = [];
+}
+$('#modalClose').addEventListener('click', closeModal);
+$('#modalCancel').addEventListener('click', closeModal);
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeModal(); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+$('#modalSave').addEventListener('click', async () => {
+  const btn = $('#modalSave');
+  const payload = {
+    name: $('#pName').value.trim(),
+    category: $('#pCategory').value,
+    price: $('#pPrice').value.trim(),
+    oldPrice: $('#pOld').value.trim() || null,
+    badge: $('#pBadge').value.trim() || null,
+    description: $('#pDesc').value.trim(),
+    sizeText: $('#pSizeText').value.trim(),
+    colors: $('#pColors').value.split(',').map(x => x.trim()).filter(Boolean),
+    sizes: parseSizes($('#pSizes').value),
+    availability: $('#pAvail').value.trim(),
+    stock: $('#pStock').value.trim(),
+    images: app.images,
+    soldOut: $('#pOut').checked,
+    isNew: $('#pNew').checked,
+    sortOrder: Number($('#pSort').value || 0)
+  };
+  if (!payload.name) return toast('Нэр оруулна уу', 'err');
+  if (!payload.price) return toast('Үнэ оруулна уу', 'err');
+
+  btn.disabled = true;
+  try {
+    if (app.editing) {
+      await api(`/api/admin/products/${encodeURIComponent(app.editing.id)}`, { method: 'PUT', body: JSON.stringify(payload) });
+    } else {
+      await api('/api/admin/products', { method: 'POST', body: JSON.stringify(payload) });
+    }
+    toast('Хадгалагдлаа', 'ok');
+    closeModal();
+    loadProducts();
+  } catch (err) {
+    toast(err.message, 'err');
+  } finally { btn.disabled = false; }
+});
+
+/* ---------------- orders ---------------- */
+
+async function loadOrders() {
+  try {
+    app.orders = await api('/api/admin/orders');
+    renderOrders();
+  } catch (err) {
+    if (err.status === 401) return location.reload();
+    $('#ordersTable').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+  }
+}
+
+const STATUS = {
+  pending: ['Хүлээгдэж', 'amber'],
+  paid: ['Төлсөн', 'green'],
+  shipped: ['Илгээсэн', ''],
+  cancelled: ['Цуцалсан', 'red']
+};
+
+function renderOrders() {
+  const list = app.orders;
+  $('#orderCount').textContent = `${list.length} захиалга`;
+  if (!list.length) {
+    $('#ordersTable').innerHTML = `<div class="empty"><strong>Захиалга алга</strong>Шинэ захиалга ирэхэд энд харагдана.</div>`;
+    return;
+  }
+  const payLabel = m => m === 'qpay' ? 'QPay' : 'Банк';
+  $('#ordersTable').innerHTML = `<table>
+    <thead><tr><th>Захиалга</th><th>Бараа</th><th>Харилцагч</th><th>Дүн</th><th>Төлбөр</th><th>Төлөв</th><th>Огноо</th></tr></thead>
+    <tbody>${list.map(o => `<tr>
+      <td class="mono">${esc(uidShort(o.id))}</td>
+      <td><b>${esc(o.productName)}</b>${o.size ? `<div class="hint">${esc(o.color || '')} ${esc(o.size)}</div>` : ''}</td>
+      <td>${esc(o.customerName)}<div class="hint">${esc(o.phone)}</div></td>
+      <td>${Number(o.amount || 0).toLocaleString('mn-MN')}₮</td>
+      <td>${payLabel(o.method)}</td>
+      <td><select data-ostatus="${esc(o.id)}" style="border:1px solid var(--line);border-radius:8px;padding:6px 8px;font-size:11.5px;background:#fff">
+        ${Object.entries(STATUS).map(([k, [label]]) => `<option value="${k}" ${o.status === k ? 'selected' : ''}>${label}</option>`).join('')}
+      </select></td>
+      <td class="hint">${esc(new Date(o.createdAt).toLocaleString('mn-MN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }))}</td>
+    </tr>`).join('')}</tbody></table>`;
+
+  $$('[data-ostatus]').forEach(sel => sel.addEventListener('change', async () => {
+    const id = sel.dataset.ostatus;
+    sel.disabled = true;
+    try {
+      await api(`/api/admin/orders/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify({ status: sel.value }) });
+      toast('Төлөв шинэчлэгдлээ', 'ok');
+      loadOrders();
+    } catch (err) {
+      toast(err.message, 'err');
+      sel.disabled = false;
+    }
+  }));
+}
+
+$('#reloadOrders').addEventListener('click', loadOrders);
+
+/* ---------------- users ---------------- */
+
+async function loadUsers() {
+  try {
+    app.users = await api('/api/admin/users');
+    renderUsers();
+    renderTransfer();
+  } catch (err) {
+    $('#usersList').innerHTML = `<div class="hint">${esc(err.message)}</div>`;
+  }
+}
+
+function renderUsers() {
+  const isOwner = app.user.role === 'owner';
+  $('#usersList').innerHTML = app.users.map(u => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f1f1">
+    <div style="min-width:0">
+      <b style="font-size:13px">${esc(u.name || u.email)}</b>
+      <div class="hint" style="overflow:hidden;text-overflow:ellipsis">${esc(u.email)}</div>
+    </div>
+    <div style="display:flex;gap:6px;align-items:center;flex-shrink:0">
+      <span class="tag ${u.role === 'owner' ? '' : 'gray'}">${u.role === 'owner' ? 'Owner' : 'Admin'}</span>
+      ${isOwner && u.id !== app.user.id ? `<button class="btn danger sm" data-del-user="${esc(u.id)}">Устгах</button>` : ''}
+    </div>
+  </div>`).join('') || '<div class="hint">Хэрэглэгч алга.</div>';
+
+  $$('[data-del-user]').forEach(b => b.addEventListener('click', async () => {
+    if (!confirm('Энэ хэрэглэгчийг устгах уу?')) return;
+    try {
+      await api(`/api/admin/users/${encodeURIComponent(b.dataset.delUser)}`, { method: 'DELETE' });
+      toast('Устгагдлаа', 'ok');
+      loadUsers();
+    } catch (err) { toast(err.message, 'err'); }
+  }));
+}
+
+function renderTransfer() {
+  const box = $('#transferBox');
+  if (!box) return;
+  if (app.user.role !== 'owner') {
+    box.innerHTML = '<div class="hint">Зөвхөн owner эрх шилжүүлэх боломжтой.</div>';
+    return;
+  }
+  const others = app.users.filter(u => u.id !== app.user.id);
+  if (!others.length) {
+    box.innerHTML = '<div class="hint">Өөр хэрэглэгч байхгүй. Эхлээд урилга илгээнэ үү.</div>';
+    return;
+  }
+  box.innerHTML = `<div class="field"><label for="transferUser">Хэрэглэгч</label>
+    <select id="transferUser">${others.map(u => `<option value="${esc(u.id)}">${esc(u.name || u.email)} (${esc(u.email)})</option>`).join('')}</select></div>
+    <button class="btn danger" style="margin-top:12px" id="transferBtn" type="button">Owner эрх шилжүүлэх</button>`;
+  $('#transferBtn').addEventListener('click', async () => {
+    if (!confirm('Owner эрхийг шилжүүлэх уу? Та admin болно.')) return;
+    try {
+      await api('/api/admin/transfer-owner', { method: 'POST', body: JSON.stringify({ userId: $('#transferUser').value }) });
+      alert('Owner эрх шилжлээ. Дахин нэвтэрнэ үү.');
+      location.href = '/admin';
+    } catch (err) { toast(err.message, 'err'); }
+  });
+}
+
+$('#userInviteForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  $('#inviteResult').innerHTML = '';
+  btn.disabled = true;
+  try {
+    const r = await api('/api/admin/invites', {
+      method: 'POST',
+      body: JSON.stringify({ email: $('#uEmail').value, role: $('#uRole').value })
+    });
+    $('#inviteResult').innerHTML = `<div class="banner ${r.sent ? 'ok' : 'info'}">
+      ${r.sent ? 'Урилга имэйлээр илгээгдлээ.' : 'SMTP тохируулаагүй тул линкийг өөрөө илгээнэ үү:'}
+      <div class="mono" style="margin-top:6px;word-break:break-all">${esc(r.link)}</div>
+      <button class="copy-btn btn ghost sm" style="margin-top:8px" type="button" data-copy-link="${esc(r.link)}">Линк хуулах</button>
+    </div>`;
+    $('#uEmail').value = '';
+    loadInvites();
+  } catch (err) {
+    $('#inviteResult').innerHTML = `<div class="banner err">${esc(err.message)}</div>`;
+  } finally { btn.disabled = false; }
+});
+
+$('#inviteResult').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy-link]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copyLink); b.textContent = 'Хуулагдлаа'; } catch {}
+});
+
+async function loadInvites() {
+  try {
+    app.invites = await api('/api/admin/invites');
+    renderInvites();
+  } catch (err) {
+    $('#invitesList').innerHTML = `<div class="hint">${esc(err.message)}</div>`;
+  }
+}
+
+function renderInvites() {
+  const list = app.invites.filter(i => !i.used_at);
+  if (!list.length) {
+    $('#invitesList').innerHTML = '<div class="hint">Хүлээгдэж буй урилга байхгүй.</div>';
+    return;
+  }
+  $('#invitesList').innerHTML = list.map(i => `<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f1f1">
+    <div><b style="font-size:12.5px">${esc(i.email)}</b><div class="hint">${i.role === 'owner' ? 'Owner' : 'Admin'} · ${esc(new Date(i.expires_at).toLocaleDateString('mn-MN'))} хүртэл</div></div>
+    <button class="btn danger sm" data-del-invite="${esc(i.token)}">Цуцлах</button>
+  </div>`).join('');
+
+  $$('[data-del-invite]').forEach(b => b.addEventListener('click', async () => {
+    try {
+      await api(`/api/admin/invites/${encodeURIComponent(b.dataset.delInvite)}`, { method: 'DELETE' });
+      loadInvites();
+    } catch (err) { toast(err.message, 'err'); }
+  }));
+}
+
+/* ---------------- settings ---------------- */
+
+async function loadSettings() {
+  try {
+    const s = await api('/api/admin/settings');
+    const set = (id, key) => { const el = document.getElementById(id); if (el) el.value = s[key] || ''; };
+    set('bankName', 'bank_name');
+    set('bankAccount', 'bank_account');
+    set('bankHolder', 'bank_holder');
+    set('bankNote', 'bank_note');
+    set('sitePhone', 'site_phone');
+    set('siteIg', 'site_instagram');
+    set('siteAddr', 'site_address');
+    set('deliveryNote', 'delivery_note');
+    renderSystemInfo();
+  } catch (err) {
+    if (err.status === 401) return location.reload();
+  }
+}
+
+function renderSystemInfo() {
+  if (!app.site || !$('#systemInfo')) return;
+  $('#systemInfo').innerHTML = `
+    <p><b>QPay:</b> ${app.site.qpayEnabled ? '<span class="tag green">Тохируулсан</span>' : '<span class="tag amber">Тохируулаагүй</span>'}</p>
+    <p><b>Имэйл (SMTP):</b> ${app.site.mailEnabled ? '<span class="tag green">Тохируулсан</span>' : '<span class="tag gray">Тохируулаагүй</span>'}</p>
+    <p style="margin-top:14px">QPay-г ажиллуулахын тулд серверийн орчинд <span class="mono">QPAY_CLIENT_ID</span>, <span class="mono">QPAY_CLIENT_SECRET</span>, <span class="mono">QPAY_INVOICE_CODE</span> утгуудыг тохируулна.</p>
+    <p>Төлбөр амжилттай болмогц захиалга автоматаар “Төлсөн” болно.</p>`;
+}
+
+$('#settingsForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  const body = {};
+  [...e.currentTarget.querySelectorAll('[name]')].forEach(el => { body[el.name] = el.value; });
+  btn.disabled = true;
+  try {
+    await api('/api/admin/settings', { method: 'PUT', body: JSON.stringify(body) });
+    toast('Тохиргоо хадгалагдлаа', 'ok');
+    const site = await api('/api/site');
+    app.site = site;
+  } catch (err) { toast(err.message, 'err'); }
+  finally { btn.disabled = false; }
+});
+
+$('#passForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const btn = e.currentTarget.querySelector('.btn');
+  btn.disabled = true;
+  try {
+    await api('/api/admin/password', {
+      method: 'PUT',
+      body: JSON.stringify({ current: $('#curPass').value, next: $('#newPass').value })
+    });
+    toast('Нууц үг солигдлоо', 'ok');
+    $('#curPass').value = '';
+    $('#newPass').value = '';
+  } catch (err) { toast(err.message, 'err'); }
+  finally { btn.disabled = false; }
+});
+
+boot();
+</script>
+</body>
+</html>

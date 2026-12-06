@@ -1,0 +1,668 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KUNI.LOVERS — kunilovers.mn</title>
+<meta name="description" content="KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай.">
+<link rel="canonical" href="https://kunilovers.mn/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="KUNI.LOVERS">
+<meta property="og:title" content="KUNI.LOVERS — kunilovers.mn">
+<meta property="og:description" content="KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай.">
+<meta property="og:url" content="https://kunilovers.mn/">
+<meta property="og:image" content="https://kunilovers.mn/images/heels_white.jpg">
+<meta name="theme-color" content="#555555">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#292929;--muted:#777;--paper:#f4f4f4;--line:#e3e3e3;--accent:#777;
+  --dark:#555555;--white:#fff;--ok:#2f7a4f;--danger:#a33a3a;
+  --r-lg:18px;--r-md:14px;--r-sm:10px;
+  --shadow:0 20px 50px -30px rgba(0,0,0,.45);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font-family:'DM Sans',sans-serif;-webkit-font-smoothing:antialiased;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit}
+img{display:block}
+:focus-visible{outline:2px solid #333;outline-offset:3px;border-radius:4px}
+
+.top{background:var(--dark);color:#fff;text-align:center;padding:10px;font-size:11px;letter-spacing:2px}
+header{max-width:1180px;margin:auto;padding:25px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:relative}
+.logo{font:600 27px 'Playfair Display',serif;letter-spacing:3px;white-space:nowrap}
+.logo b{color:var(--accent)}
+nav{display:flex;gap:24px;font-size:13px;color:#625b66;align-items:center}
+nav a{transition:color .2s}
+nav a:hover{color:#111}
+.ig{border:1px solid #d0d0d0;border-radius:30px;padding:9px 15px}
+.ig:hover{border-color:#555}
+
+.hero{max-width:1180px;margin:auto;padding:54px 25px 42px;display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.eyebrow{font-size:11px;letter-spacing:3px;color:var(--accent);font-weight:700;text-transform:uppercase}
+.hero h1{font:600 clamp(38px,5vw,60px)/1.12 'Playfair Display',serif;margin:18px 0}
+.hero p{color:var(--muted);line-height:1.8;max-width:440px;font-size:14px}
+.hero-media{position:relative}
+.hero img{width:100%;height:330px;object-fit:cover;object-position:center 70%;border-radius:48% 48% 14px 14px}
+.hero-tag{position:absolute;left:12px;bottom:12px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border-radius:30px;padding:9px 15px;font-size:11px;letter-spacing:1px;color:#444}
+
+.shop{max-width:1180px;margin:auto;padding:24px}
+.head{display:flex;justify-content:space-between;align-items:end;margin-bottom:18px;gap:16px;flex-wrap:wrap}
+.head h2{font:600 34px 'Playfair Display',serif;margin:8px 0}
+.count{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 20px;align-items:center}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter{border:1px solid var(--line);border-radius:25px;background:white;padding:8px 14px;font-size:12px;cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.filter:hover{border-color:#bbb}
+.filter.active{background:var(--dark);color:white;border-color:var(--dark)}
+.search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:25px;padding:8px 14px;min-width:210px}
+.search svg{width:14px;height:14px;flex:none;opacity:.55}
+.search input{border:0;background:transparent;outline:0;font:inherit;font-size:12px;width:100%;color:var(--ink)}
+
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;overflow:hidden;display:flex;flex-direction:column;position:relative;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-3px);box-shadow:var(--shadow)}
+.photo-wrap{position:relative;background:#eee;cursor:pointer}
+.photo{width:100%;height:320px;object-fit:cover;object-position:center top;transition:transform .5s}
+.card:hover .photo{transform:scale(1.03)}
+.badges{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.badge{background:rgba(255,255,255,.94);border-radius:20px;padding:5px 10px;font-size:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;color:#3c3c3c}
+.badge.sale{background:#2b2b2b;color:#fff}
+.badge.out{background:#8a8a8a;color:#fff}
+.card-body{padding:16px;display:flex;flex-direction:column;flex:1}
+.card h3{font:600 20px 'Playfair Display',serif;margin:0 0 6px;line-height:1.3}
+.price-row{display:flex;align-items:baseline;gap:8px}
+.price{font-size:17px;font-weight:700}
+.old{font-size:12px;color:#9a9a9a;text-decoration:line-through}
+.desc{font-size:12px;color:var(--muted);line-height:1.7;margin:9px 0 10px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.swatches{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:4px}
+.swatch{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:3px 8px;color:#6d6d6d;background:#fafafa}
+.sizes{font-size:11px;color:#6d6370;margin-top:auto;padding:10px 0 4px;line-height:1.6}
+.stock{font-size:10.5px;color:#8a8a8a;margin-bottom:10px}
+.order{display:block;width:100%;text-align:center;background:var(--dark);color:#fff;padding:12px;border-radius:25px;font-size:12px;border:0;cursor:pointer;transition:background .2s}
+.order:hover{background:#333}
+.order[disabled]{background:#c9c9c9;cursor:not-allowed}
+
+.state{padding:60px 20px;text-align:center;color:var(--muted);font-size:13px;grid-column:1/-1}
+.state strong{display:block;font:600 20px 'Playfair Display',serif;color:var(--ink);margin-bottom:6px}
+
+.note{font-size:12px;color:var(--muted);line-height:1.8;margin:18px 0}
+
+.delivery{max-width:1180px;margin:0 auto;padding:0 25px}
+.delivery-in{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 20px;display:flex;gap:14px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:12.5px;color:#5f5f5f;line-height:1.7}
+.delivery-in b{color:#222;font-weight:600}
+.delivery-sep{width:4px;height:4px;border-radius:50%;background:#bdbdbd;flex:none}
+
+.strip{max-width:1180px;margin:54px auto 0;padding:0 24px;display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.strip div{background:#fff;border:1px solid var(--line);border-radius:var(--r-md);padding:18px}
+.strip h4{margin:0 0 6px;font:600 16px 'Playfair Display',serif}
+.strip p{margin:0;font-size:12px;color:var(--muted);line-height:1.7}
+
+.footer{margin-top:65px;background:var(--dark);color:white;padding:42px 25px 30px}
+.footer-in{max-width:1180px;margin:auto;display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:28px;text-align:left}
+.footer .logo{font-size:22px}
+.footer p{font-size:12px;color:#d5d5d5;line-height:1.9;margin:10px 0}
+.footer h5{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#fff;margin:0 0 10px}
+.footer a:hover{color:#fff;text-decoration:underline}
+.copy{max-width:1180px;margin:26px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.18);display:flex;justify-content:space-between;gap:12px;font-size:11px;color:#c7c7c7;flex-wrap:wrap}
+
+/* modal */
+.overlay{position:fixed;inset:0;background:rgba(20,20,20,.55);backdrop-filter:blur(3px);display:none;z-index:60;padding:18px;overflow:auto}
+.overlay.open{display:flex;align-items:flex-start;justify-content:center}
+.modal{background:#fff;border-radius:var(--r-lg);width:100%;max-width:920px;margin:auto;position:relative;overflow:hidden;box-shadow:0 30px 80px -30px rgba(0,0,0,.6)}
+.modal-close{position:absolute;right:12px;top:12px;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#fff;cursor:pointer;z-index:2;font-size:18px;line-height:1;display:grid;place-items:center}
+.modal-close:hover{background:#f2f2f2}
+.pd{display:grid;grid-template-columns:1fr 1fr}
+.pd-media{background:#f0f0f0;position:relative}
+.pd-media img.main{width:100%;height:100%;min-height:420px;max-height:560px;object-fit:contain;object-position:center;background:#f0f0f0}
+.thumbs{position:absolute;left:12px;bottom:12px;display:flex;gap:6px}
+.thumbs button{width:46px;height:58px;border-radius:8px;overflow:hidden;border:2px solid transparent;padding:0;cursor:pointer;background:#ddd}
+.thumbs button.active{border-color:#fff;box-shadow:0 0 0 1px #555}
+.thumbs img{width:100%;height:100%;object-fit:cover}
+.pd-info{padding:28px 26px;display:flex;flex-direction:column;gap:6px;max-height:80vh;overflow:auto}
+.pd-info h2{font:600 28px/1.25 'Playfair Display',serif;margin:2px 0 4px}
+.pd-price{font-size:22px;font-weight:700}
+.pd-desc{font-size:13px;color:#666;line-height:1.8;margin:10px 0 4px}
+.meta{font-size:12px;color:#666;line-height:1.8;margin:0}
+.meta b{color:#333;font-weight:600}
+.field{margin-top:14px}
+.field label{display:block;font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:#888;margin-bottom:7px;font-weight:700}
+.field input,.field select,.field textarea{width:100%;border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 12px;font:inherit;font-size:13px;background:#fafafa;color:var(--ink)}
+.field textarea{resize:vertical;min-height:64px}
+.field input:focus,.field select:focus,.field textarea:focus{outline:2px solid #bbb;outline-offset:0;background:#fff}
+.size-list{display:flex;gap:6px;flex-wrap:wrap}
+.size-btn{border:1px solid var(--line);background:#fafafa;border-radius:8px;padding:8px 12px;font-size:12px;cursor:pointer;min-width:44px}
+.size-btn.active{background:#2b2b2b;color:#fff;border-color:#2b2b2b}
+.size-btn[disabled]{opacity:.35;cursor:not-allowed;text-decoration:line-through}
+.pay-options{display:grid;gap:8px}
+.pay{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;cursor:pointer;background:#fafafa}
+.pay:has(input:checked){border-color:#555;background:#fff}
+.pay input{margin-top:3px;accent-color:#333}
+.pay b{font-size:13px;display:block}
+.pay span{font-size:11.5px;color:#7a7a7a;line-height:1.5}
+.btn{display:block;width:100%;background:var(--dark);color:#fff;border:0;border-radius:25px;padding:14px;font-size:13px;font-weight:600;cursor:pointer;margin-top:16px;transition:background .2s}
+.btn:hover{background:#333}
+.btn[disabled]{background:#bdbdbd;cursor:progress}
+.btn.ghost{background:#fff;color:#333;border:1px solid #d6d6d6}
+.btn.ghost:hover{background:#f5f5f5}
+.btn-row{display:flex;gap:8px}
+.summary{background:#f7f7f7;border-radius:var(--r-sm);padding:12px;font-size:12px;color:#555;line-height:1.9;margin-top:12px}
+.summary b{color:#222}
+.alert{border-radius:var(--r-sm);padding:11px 13px;font-size:12px;line-height:1.6;margin-top:12px}
+.alert.err{background:#fdeeee;color:#8f2f2f}
+.alert.ok{background:#eef7f0;color:#27633f}
+.alert.info{background:#f1f1f1;color:#555}
+.qr{display:flex;gap:16px;align-items:center;flex-wrap:wrap;background:#fafafa;border:1px solid var(--line);border-radius:var(--r-md);padding:14px;margin-top:14px}
+.qr img{width:150px;height:150px;object-fit:contain;background:#fff;border-radius:8px}
+.bank-row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px dashed #e0e0e0;font-size:12.5px}
+.bank-row:last-child{border-bottom:0}
+.bank-row span{color:#888}
+.bank-row b{text-align:right;word-break:break-all}
+.copy-btn{border:1px solid #ddd;background:#fff;border-radius:20px;font-size:10px;padding:3px 8px;cursor:pointer;margin-left:6px}
+.qpay-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.qpay-apps a{border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:12px;background:#fff}
+.qpay-apps a:hover{border-color:#999}
+.pulse{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7cb98d;margin-right:6px;animation:p 1.4s infinite}
+@keyframes p{0%,100%{opacity:.35}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+@media(max-width:900px){
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .photo{height:290px}
+  .footer-in{grid-template-columns:1fr 1fr}
+  .strip{grid-template-columns:1fr}
+  .pd{grid-template-columns:1fr}
+  .pd-media img.main{min-height:300px;max-height:380px}
+  .pd-info{max-height:none;padding:22px 20px 26px}
+}
+@media(max-width:620px){
+  header{padding:19px;flex-wrap:wrap;gap:14px}
+  nav{gap:13px;font-size:12px}
+  nav a:not(.ig){display:none}
+  .hero{grid-template-columns:1fr;padding:38px 20px 28px;gap:22px}
+  .hero img{height:280px}
+  .shop{padding:18px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .photo{height:225px}
+  .card-body{padding:12px}
+  .card h3{font-size:17px}
+  .desc{-webkit-line-clamp:2}
+  .head h2{font-size:29px}
+  .overlay{padding:0}
+  .modal{border-radius:0;min-height:100%}
+  .footer-in{grid-template-columns:1fr;text-align:left}
+}
+@media(max-width:380px){
+  .grid{grid-template-columns:1fr}
+  .photo{height:320px}
+}
+</style>
+</head>
+<body>
+<div class="top">KUNI.LOVERS · YOUR LITTLE STYLE CORNER</div>
+
+<header>
+  <a class="logo" href="/">KUNI<b>.</b>LOVERS</a>
+  <nav>
+    <a href="#shop">Дэлгүүр</a>
+    <a href="#about">Бидний тухай</a>
+    <a href="#contact">Холбоо барих</a>
+    <a class="ig" href="https://www.instagram.com/kuni.lovers/" target="_blank" rel="noopener">Instagram ↗</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <div>
+    <div class="eyebrow">Curated with love</div>
+    <h1>Өөрийн стиль,<br>өөрийн өнгө.</h1>
+    <p>KUNI.LOVERS онлайн дэлгүүрт тавтай морил. Таалагдсан бараагаа сонгоод QPay эсвэл банкны шилжүүлгээр шууд захиалаарай.</p>
+  </div>
+  <div class="hero-media">
+    <img src="/images/heels_white.jpg" alt="Цагаан сувдан чимэглэлтэй өсгийт">
+    <div class="hero-tag">Шинэ коллекц · 2026</div>
+  </div>
+</section>
+
+<section class="delivery" aria-label="Хүргэлтийн мэдээлэл">
+  <div class="delivery-in">
+    <span>🚚 <span id="deliveryNote"><b>Хүргэлт</b> 24–72 цагийн дотор · <b>Захиалгаар</b> 10–17 хоногт очно</span></span>
+    <span class="delivery-sep" aria-hidden="true"></span>
+    <span>Улаанбаатар хотын дотор</span>
+  </div>
+</section>
+
+<main class="shop" id="shop">
+  <div class="head">
+    <div>
+      <div class="eyebrow">The collection</div>
+      <h2>Бүх бараа</h2>
+    </div>
+    <div class="count" id="count">Уншиж байна…</div>
+  </div>
+
+  <div class="toolbar">
+    <div class="filters" id="filters">
+      <button class="filter active" data-filter="all">Бүгд</button>
+      <button class="filter" data-filter="shoes">Гутал</button>
+      <button class="filter" data-filter="clothes">Хувцас</button>
+      <button class="filter" data-filter="accessories">Гоёл</button>
+    </div>
+    <label class="search">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Бараа хайх…" aria-label="Бараа хайх">
+    </label>
+  </div>
+
+  <div class="grid" id="grid">
+    <div class="state"><strong>Ачаалж байна…</strong>Барааны жагсаалтыг татаж байна.</div>
+  </div>
+
+  <p class="note">* Размер нь пост дээр тодорхой бичигдээгүй бараануудын хэмжээг Instagram DM-ээр лавлана уу. Барааны бодит үлдэгдэл өөрчлөгдөж болно.</p>
+</main>
+
+<section class="strip" id="about">
+  <div><h4>Шууд захиалга</h4><p>QPay QR-ээр эсвэл банкны шилжүүлгээр төлөөд захиалгаа баталгаажуулна.</p></div>
+  <div><h4>2 салбар</h4><p>Гурванбилэг их дэлгүүр болон Peace Mall-ийн эсрэг талд.</p></div>
+  <div><h4>Бодит бараа</h4><p>Instagram дээрх зургууд, үлдэгдэл, размер бүгд бодит мэдээлэл.</p></div>
+</section>
+
+<footer class="footer" id="contact">
+  <div class="footer-in">
+    <div>
+      <div class="logo">KUNI<b>.</b>LOVERS</div>
+      <p>Таны жижигхэн стилийн булан. Цагаан, саарал өнгийн энгийн гоёл.</p>
+    </div>
+    <div>
+      <h5>Салбарууд</h5>
+      <p id="footerAddr">Салбар 1 · 3, 4-р хороолол, Гурванбилэг их дэлгүүр, 2 давхар<br>
+      Салбар 2 · Peace Mall их дэлгүүрийн замын эсрэг талд, “Kuni online store”</p>
+    </div>
+    <div>
+      <h5>Холбоо барих</h5>
+      <p><a id="footerIg" href="https://www.instagram.com/kuni.lovers/" target="_blank" rel="noopener">@kuni.lovers ↗</a><br>
+      <a href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram DM</a><span id="footerPhone"></span></p>
+    </div>
+  </div>
+  <div class="copy">
+    <span>© <span id="year"></span> KUNI.LOVERS · kunilovers.mn</span>
+    <span><a href="/admin">Admin</a></span>
+  </div>
+</footer>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="pdTitle">
+  <div class="modal">
+    <button class="modal-close" id="closeModal" aria-label="Хаах">✕</button>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+const state = {
+  products: [],
+  site: null,
+  filter: 'all',
+  query: '',
+  active: null,
+  image: 0,
+  color: null,
+  size: null,
+  order: null,
+  poll: null
+};
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money = (n) => Number(n || 0).toLocaleString('mn-MN') + '₮';
+const deliveryText = () => (state.site && state.site.site && state.site.site.deliveryNote) || 'Хүргэлт 24–72 цагийн дотор. Захиалгаар 10–17 хоногт очно.';
+
+function img(path) {
+  if (!path) return '/images/placeholder.svg';
+  if (/^(https?:|data:|\/)/.test(path)) return path;
+  return '/' + path.replace(/^\.?\//, '');
+}
+
+async function api(url, opts) {
+  const res = await fetch(url, Object.assign({ headers: { 'Content-Type': 'application/json' } }, opts));
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Алдаа гарлаа');
+  return data;
+}
+
+/* ---------------- grid ---------------- */
+
+function render() {
+  const grid = $('#grid');
+  const q = state.query.trim().toLowerCase();
+  const list = state.products.filter(p => {
+    if (state.filter !== 'all' && p.category !== state.filter) return false;
+    if (!q) return true;
+    return (p.name + ' ' + p.description + ' ' + (p.colors || []).join(' ')).toLowerCase().includes(q);
+  });
+
+  $('#count').textContent = list.length + ' бүтээгдэхүүн';
+
+  if (!state.products.length) {
+    grid.innerHTML = '<div class="state"><strong>Бараа алга байна</strong>Удахгүй шинэ коллекц нэмэгдэнэ.</div>';
+    return;
+  }
+  if (!list.length) {
+    grid.innerHTML = '<div class="state"><strong>Илэрц олдсонгүй</strong>Өөр түлхүүр үг эсвэл ангилал сонгоно уу.</div>';
+    return;
+  }
+
+  grid.innerHTML = list.map(p => {
+    const badges = [];
+    const seen = new Set();
+    const addBadge = (text, cls) => {
+      if (!text || seen.has(text)) return;
+      seen.add(text);
+      badges.push(`<span class="badge ${cls}">${esc(text)}</span>`);
+    };
+    if (p.isNew) addBadge('Шинэ', '');
+    addBadge(p.badge, p.badge === 'Хямдрал' ? 'sale' : '');
+    if (p.soldOut) addBadge('Дууссан', 'out');
+    const colors = (p.colors || []).slice(0, 5).map(c => `<span class="swatch">${esc(c)}</span>`).join('');
+    return `<article class="card" data-id="${esc(p.id)}">
+      <div class="photo-wrap" data-open="${esc(p.id)}">
+        <img class="photo" src="${esc(img(p.images && p.images[0]))}" alt="${esc(p.name)}" loading="lazy">
+        <div class="badges">${badges.join('')}</div>
+      </div>
+      <div class="card-body">
+        <h3>${esc(p.name)}</h3>
+        <div class="price-row"><span class="price">${esc(p.price)}</span>${p.oldPrice ? `<span class="old">${esc(p.oldPrice)}</span>` : ''}</div>
+        <p class="desc">${esc(p.description)}</p>
+        ${colors ? `<div class="swatches">${colors}</div>` : ''}
+        <div class="sizes">${p.sizeText ? 'Размер: ' + esc(p.sizeText) : 'Размер: Instagram-аар лавлах'}</div>
+        <div class="stock">${esc(p.availability || '')}</div>
+        <button class="order" data-open="${esc(p.id)}" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Дууссан' : 'Захиалах'}</button>
+      </div>
+    </article>`;
+  }).join('');
+}
+
+/* ---------------- product modal ---------------- */
+
+function openProduct(id) {
+  const p = state.products.find(x => x.id === id);
+  if (!p) return;
+  state.active = p;
+  state.image = 0;
+  state.color = (p.colors && p.colors[0]) || null;
+  state.size = null;
+  drawProduct();
+  openOverlay();
+}
+
+function sizesFor(p, color) {
+  if (!p.sizes) return null;
+  if (Array.isArray(p.sizes)) return p.sizes;
+  if (color && Array.isArray(p.sizes[color])) return p.sizes[color];
+  const first = Object.values(p.sizes)[0];
+  return Array.isArray(first) ? first : null;
+}
+
+function drawProduct() {
+  const p = state.active;
+  const prev = {
+    name: $('#cName') ? $('#cName').value : '',
+    phone: $('#cPhone') ? $('#cPhone').value : '',
+    note: $('#cNote') ? $('#cNote').value : '',
+    method: document.querySelector('input[name="method"]:checked') ? document.querySelector('input[name="method"]:checked').value : null
+  };
+  const imgs = (p.images && p.images.length ? p.images : ['/images/placeholder.svg']).map(img);
+  const sizes = sizesFor(p, state.color);
+  const colors = p.colors || [];
+  const body = $('#modalBody');
+
+  body.innerHTML = `<div class="pd">
+    <div class="pd-media">
+      <img class="main" id="pdMain" src="${esc(imgs[state.image])}" alt="${esc(p.name)}">
+      ${imgs.length > 1 ? `<div class="thumbs">${imgs.map((s, i) => `<button class="${i === state.image ? 'active' : ''}" data-thumb="${i}" aria-label="Зураг ${i + 1}"><img src="${esc(s)}" alt=""></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="pd-info">
+      <div class="eyebrow">${p.category === 'shoes' ? 'Гутал' : p.category === 'accessories' ? 'Гоёл' : 'Хувцас'}</div>
+      <h2 id="pdTitle">${esc(p.name)}</h2>
+      <div class="price-row"><span class="pd-price">${esc(p.price)}</span>${p.oldPrice ? `<span class="old">${esc(p.oldPrice)}</span>` : ''}</div>
+      <p class="pd-desc">${esc(p.description)}</p>
+      <p class="meta"><b>Бэлэн байдал:</b> ${esc(p.availability || 'DM-ээр лавлана')}</p>
+      ${p.stock ? `<p class="meta"><b>Үлдэгдэл:</b> ${esc(p.stock)}</p>` : ''}
+      <p class="meta"><b>Хүргэлт:</b> ${esc(deliveryText().replace(/^Хүргэлт[\s:–-]*/i, ''))}</p>
+
+      ${colors.length > 1 ? `<div class="field"><label>Өнгө</label><div class="size-list">${colors.map(c => `<button class="size-btn ${c === state.color ? 'active' : ''}" data-color="${esc(c)}">${esc(c)}</button>`).join('')}</div></div>` : ''}
+
+      ${sizes && sizes.length ? `<div class="field"><label>Размер</label><div class="size-list">${sizes.map(s => `<button class="size-btn ${s === state.size ? 'active' : ''}" data-size="${esc(s)}">${esc(s)}</button>`).join('')}</div></div>` : `<p class="meta" style="margin-top:12px">${p.sizeText ? '<b>Размер:</b> ' + esc(p.sizeText) : '<b>Размер:</b> Instagram DM-ээр лавлана'}</p>`}
+
+      <form id="orderForm">
+        <div class="field"><label for="cName">Нэр</label><input id="cName" name="customerName" required autocomplete="name" placeholder="Таны нэр" value="${esc(prev.name)}"></div>
+        <div class="field"><label for="cPhone">Утас</label><input id="cPhone" name="phone" required inputmode="tel" autocomplete="tel" placeholder="8800 0000" value="${esc(prev.phone)}"></div>
+        <div class="field"><label for="cNote">Тэмдэглэл (заавал бус)</label><textarea id="cNote" name="note" placeholder="Хүргэлт, хаяг, нэмэлт хүсэлт…">${esc(prev.note)}</textarea></div>
+        ${state.site && state.site.qpayEnabled ? `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options">
+          <label class="pay"><input type="radio" name="method" value="qpay" ${prev.method === 'bank' ? '' : 'checked'}><span><b>QPay</b><span>QR уншуулж шууд төлнө</span></span></label>
+          <label class="pay"><input type="radio" name="method" value="bank" ${prev.method === 'bank' ? 'checked' : ''}><span><b>Банкны шилжүүлэг</b><span>Данс руу шилжүүлнэ</span></span></label>
+        </div></div>` : `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options"><label class="pay"><input type="radio" name="method" value="bank" checked><span><b>Банкны шилжүүлэг</b><span>Данс руу шилжүүлнэ</span></span></label></div></div>`}
+        <div id="formMsg"></div>
+        <button class="btn" type="submit" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Дууссан' : 'Захиалах'}</button>
+      </form>
+    </div>
+  </div>`;
+
+  $('#pdTitle').textContent = p.name;
+  body.onclick = onModalClick;
+  $('#orderForm').addEventListener('submit', submitOrder);
+}
+
+function onModalClick(e) {
+  const thumb = e.target.closest('[data-thumb]');
+  if (thumb && state.active) {
+    state.image = Number(thumb.dataset.thumb);
+    $('#pdMain').src = img(state.active.images[state.image]);
+    document.querySelectorAll('[data-thumb]').forEach(b => b.classList.toggle('active', b === thumb));
+    return;
+  }
+  const col = e.target.closest('[data-color]');
+  if (col) {
+    state.color = col.dataset.color;
+    state.size = null;
+    drawProduct();
+    return;
+  }
+  const sz = e.target.closest('[data-size]');
+  if (sz) {
+    state.size = sz.dataset.size;
+    document.querySelectorAll('[data-size]').forEach(b => b.classList.toggle('active', b === sz));
+  }
+}
+
+/* ---------------- checkout ---------------- */
+
+async function submitOrder(e) {
+  e.preventDefault();
+  const p = state.active;
+  const form = e.currentTarget;
+  const btn = form.querySelector('.btn');
+  const msg = $('#formMsg');
+  const fd = new FormData(form);
+  const method = fd.get('method') || 'bank';
+
+  if (!state.size && sizesFor(p, state.color)) {
+    msg.innerHTML = '<div class="alert err">Размер сонгоно уу.</div>';
+    return;
+  }
+
+  const payload = {
+    productId: p.id,
+    customerName: fd.get('customerName'),
+    phone: fd.get('phone'),
+    note: fd.get('note') || '',
+    color: state.color || '',
+    size: state.size || ''
+  };
+
+  btn.disabled = true;
+  btn.textContent = 'Илгээж байна…';
+  msg.innerHTML = '';
+
+  try {
+    if (method === 'qpay') {
+      const r = await api('/api/checkout/qpay', { method: 'POST', body: JSON.stringify(payload) });
+      drawQpay(p, r, payload);
+    } else {
+      const r = await api('/api/orders', { method: 'POST', body: JSON.stringify(payload) });
+      drawBank(p, r, payload);
+    }
+  } catch (err) {
+    btn.disabled = false;
+    btn.textContent = 'Захиалах';
+    msg.innerHTML = `<div class="alert err">${esc(err.message)}</div>`;
+  }
+}
+
+function infoBlock(p, payload, extra) {
+  return `<div class="summary">
+    <b>${esc(p.name)}</b><br>
+    ${state.color ? esc(state.color) + ' · ' : ''}${state.size ? esc(state.size) + ' · ' : ''}${esc(p.price)}<br>
+    ${esc(payload.customerName)} · ${esc(payload.phone)}
+    ${extra || ''}
+  </div>`;
+}
+
+function drawBank(p, r, payload) {
+  const b = r.bank || {};
+  const bankBox = $('#modalBody .pd-info');
+  bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
+    <h2>Банкны шилжүүлэг</h2>
+    <p class="pd-desc">Дараах данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
+    ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
+    <div class="summary">
+      <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
+      <div class="bank-row"><span>Данс</span><b>${esc(b.account || '')}<button class="copy-btn" data-copy="${esc(b.account || '')}">хуулах</button></b></div>
+      <div class="bank-row"><span>Хүлээн авагч</span><b>${esc(b.holder || '')}</b></div>
+      <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
+    </div>
+    <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
+    <button class="btn" id="claimBtn">Төлсөн — мэдэгдэх</button>
+    <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
+    <div id="claimMsg"></div>`;
+
+  $('#modalBody').onclick = async (ev) => {
+    const cp = ev.target.closest('[data-copy]');
+    if (cp) {
+      try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'хуулагдлаа'; } catch {}
+      return;
+    }
+    if (ev.target.id === 'claimBtn') {
+      const btn = ev.target;
+      btn.disabled = true;
+      try {
+        await api(`/api/orders/${encodeURIComponent(r.orderId)}/claim`, { method: 'POST' });
+        $('#claimMsg').innerHTML = '<div class="alert ok">Баярлалаа! Бид төлбөрийг шалгаад захиалгыг баталгаажуулна.</div>';
+        btn.textContent = 'Мэдэгдсэн';
+      } catch (err) {
+        btn.disabled = false;
+        $('#claimMsg').innerHTML = `<div class="alert err">${esc(err.message)}</div>`;
+      }
+    }
+  };
+}
+
+function drawQpay(p, r, payload) {
+  const box = $('#modalBody .pd-info');
+  $('#modalBody').onclick = null;
+  const apps = (r.urls || []).filter(u => u && u.link);
+  box.innerHTML = `<div class="eyebrow">QPay төлбөр</div>
+    <h2>QR-ийг уншуулна уу</h2>
+    <p class="pd-desc">Банкны аппаараа QR-ийг уншуулж <b>${money(r.amount)}</b> төлнө үү. Төлбөр автоматаар шалгагдана.</p>
+    ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
+    <div class="qr">
+      ${r.qr ? `<img src="${esc(r.qr.startsWith('data:') ? r.qr : 'data:image/png;base64,' + r.qr)}" alt="QPay QR">` : ''}
+      <div style="font-size:12px;color:#666;line-height:1.8"><span class="pulse"></span>Төлбөр хүлээж байна…<br><span id="qpayStatus">Төлбөр ормогц автоматаар шинэчлэгдэнэ.</span></div>
+    </div>
+    ${apps.length ? `<div class="qpay-apps">${apps.map(u => `<a href="${esc(u.link)}" target="_blank" rel="noopener">${esc(u.name || 'Банкны апп')}</a>`).join('')}</div>` : ''}
+    <div id="claimMsg"></div>
+    <button class="btn ghost" id="checkBtn">Төлбөр шалгах</button>
+    <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>`;
+
+  const check = async () => {
+    try {
+      const s = await api(`/api/orders/${encodeURIComponent(r.orderId)}/status`);
+      if (s.status === 'paid') {
+        if (state.poll) clearInterval(state.poll);
+        state.poll = null;
+        box.innerHTML = `<div class="eyebrow">Төлбөр амжилттай</div>
+          <h2>Баярлалаа!</h2>
+          <div class="alert ok">Таны захиалга төлөгдлөө. Бид удахгүй холбогдоно.</div>
+          ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b><br>Төлсөн: <b>${money(r.amount)}</b>`)}
+          <a class="btn" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>`;
+      } else {
+        const el = $('#qpayStatus');
+        if (el) el.textContent = 'Төлбөр хараахан ороогүй байна.';
+      }
+    } catch {}
+  };
+
+  state.poll = setInterval(check, 4000);
+  $('#checkBtn').addEventListener('click', check);
+}
+
+/* ---------------- overlay ---------------- */
+
+function openOverlay() {
+  $('#overlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeOverlay() {
+  $('#overlay').classList.remove('open');
+  document.body.style.overflow = '';
+  if (state.poll) { clearInterval(state.poll); state.poll = null; }
+  $('#modalBody').innerHTML = '';
+  state.active = null;
+}
+
+/* ---------------- init ---------------- */
+
+async function init() {
+  $('#year').textContent = new Date().getFullYear();
+
+  $('#grid').addEventListener('click', (e) => {
+    const el = e.target.closest('[data-open]');
+    if (el) openProduct(el.dataset.open);
+  });
+  $('#filters').addEventListener('click', (e) => {
+    const b = e.target.closest('.filter');
+    if (!b) return;
+    document.querySelectorAll('.filter').forEach(x => x.classList.toggle('active', x === b));
+    state.filter = b.dataset.filter;
+    render();
+  });
+  $('#q').addEventListener('input', (e) => { state.query = e.target.value; render(); });
+  $('#overlay').addEventListener('click', (e) => { if (e.target.id === 'overlay') closeOverlay(); });
+  $('#closeModal').addEventListener('click', closeOverlay);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && $('#overlay').classList.contains('open')) closeOverlay(); });
+
+  try {
+    const [site, products] = await Promise.all([api('/api/site'), api('/api/products')]);
+    state.site = site;
+    state.products = products;
+    if (site.site) {
+      if (site.site.address) $('#footerAddr').innerHTML = esc(site.site.address).replace(/\n/g, '<br>');
+      if (site.site.instagram) $('#footerIg').href = site.site.instagram;
+      if (site.site.phone) $('#footerPhone').innerHTML = '<br><a href="tel:' + esc(site.site.phone.replace(/[^\d+]/g, '')) + '">' + esc(site.site.phone) + '</a>';
+      if (site.site.deliveryNote) $('#deliveryNote').textContent = site.site.deliveryNote;
+    }
+    render();
+  } catch (err) {
+    $('#count').textContent = '';
+    $('#grid').innerHTML = `<div class="state"><strong>Холбогдож чадсангүй</strong>${esc(err.message)}</div>`;
+  }
+}
+
+init();
+</script>
+</body>
+</html>
