@@ -186,9 +186,6 @@ nav a:hover{color:#111}
 .copy-btn:active{background:#efefef}
 .pay-steps{margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)}
 .pay-steps b{color:#222}
-#escapeBar{position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#1f1f1f;color:#fff;padding:9px 14px;font-size:12.5px;line-height:1.4;text-align:center}
-#escapeBar button{background:#fff;color:#111;border:0;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
-#escapeBar button.x{background:transparent;color:#bbb;padding:4px 6px;font-size:13px}
 .qpay-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .qpay-apps a{border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:12px;background:#fff}
 .qpay-apps a:hover{border-color:#999}
@@ -586,80 +583,6 @@ async function copyText(text) {
   return ok;
 }
 
-function openBankApp() {
-  // www.khanbank.com is verified as an Android App Link for the Khan Bank app
-  // (com.khanbank.retail). Android only opens verified links automatically, so
-  // we target the package explicitly, which works even when the phone has link
-  // handling turned off; Chrome falls back to the bank site if it fails.
-  const url = 'https://www.khanbank.com/';
-  if (/Android/i.test(navigator.userAgent || '')) {
-    window.location.href = 'intent://www.khanbank.com/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
-      encodeURIComponent(url) + ';end';
-    return;
-  }
-  window.location.href = url;
-}
-
-function escapeToBrowser(url) {
-  const ua = navigator.userAgent || '';
-  if (/Android/i.test(ua)) {
-    const hostPath = url.replace(/^https?:\/\//, '');
-    window.location.href = 'intent://' + hostPath +
-      '#Intent;scheme=https;S.browser_fallback_url=' +
-      encodeURIComponent(url) + ';end';
-    return true;
-  }
-  if (/Instagram/i.test(ua)) {
-    window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
-    return true;
-  }
-  if (/iPhone|iPad|iPod/i.test(ua)) {
-    window.location.href = 'x-safari-' + url;
-    return true;
-  }
-  return false;
-}
-
-function showEscapeBar(target) {
-  if (document.getElementById('escapeBar')) return;
-  const bar = document.createElement('div');
-  bar.id = 'escapeBar';
-  bar.innerHTML = '<span>Банкны апп шууд нээгдэхийн тулд браузераар нээнэ үү</span>' +
-    '<button type="button" class="go">Браузераар нээх →</button>' +
-    '<button type="button" class="x" aria-label="Хаах">✕</button>';
-  bar.querySelector('.go').addEventListener('click', () => {
-    if (!escapeToBrowser(target)) window.open(target, '_blank', 'noopener');
-  });
-  bar.querySelector('.x').addEventListener('click', () => bar.remove());
-  document.body.prepend(bar);
-}
-
-function maybeHandoffToBrowser() {
-  if (!isEmbeddedBrowser()) return;
-  let target;
-  try {
-    const u = new URL(location.href);
-    if (u.searchParams.get('ext') === '1') return;
-    u.searchParams.set('ext', '1');
-    target = u.toString();
-  } catch { return; }
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPhone|iPad|iPod/i.test(ua);
-  let tried = false;
-  try { tried = sessionStorage.getItem('kuniHandoff') === '1'; } catch {}
-  if (isIOS && !tried) {
-    try { sessionStorage.setItem('kuniHandoff', '1'); } catch {}
-    escapeToBrowser(target);
-  }
-  setTimeout(() => {
-    if (document.visibilityState === 'visible') showEscapeBar(target);
-  }, isIOS ? 1600 : 500);
-}
-
-function payStateToUrl(data) {
-  return location.origin + '/?pay=' + encodeURIComponent(JSON.stringify(data));
-}
-
 function readPayState() {
   const raw = new URLSearchParams(location.search).get('pay');
   if (!raw) return null;
@@ -669,24 +592,14 @@ function readPayState() {
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
-  const embedded = isEmbeddedBrowser();
-  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
-    ${mobile
-      ? `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
-    ${embedded
-        ? `<button class="btn ghost" id="openBrowserBtn">Хаан банкны апп нээх →</button>`
-        : `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>`}`
-      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
-    <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/">Хаан банкны сайт нээх →</a>`}
+    <a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">${mobile
-      ? '<b>«Хаан банк онлайн нэвтрэх»</b> — хамгийн найдвартай (нэвтрэх нэр, нууц үг эсвэл Passkey). Банкны апп нээгдвэл доорх товчоор шууд шилжүүлж болно. Данс, дүн, утга автоматаар хуулагдсан.'
-      : 'Компьютер дээр банкны апп байхгүй — интернэт банкаар нэвтрэч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'}</p>
+    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. Банкны аппаа ашигладаг бол «Данс, дүн, утга хуулах» дараад аппаараа шилжүүлнэ үү.</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
@@ -700,10 +613,7 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol class="pay-steps">
-      ${mobile
-        ? `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>
-      <li>Банкны апп ашигладаг бол <b>«Хаан банкны апп нээх»</b> дарна.</li>`
-        : `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
+      <li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>
       <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
@@ -735,31 +645,6 @@ function drawBank(p, r, payload) {
       const ok = await copyText(cp.dataset.copy);
       cp.textContent = ok ? 'хуулагдлаа' : 'гараар хуулна уу';
       if (ok) markCopied();
-      return;
-    }
-    if (ev.target.id === 'openBrowserBtn') {
-      copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
-      if (/Android/i.test(navigator.userAgent || '')) {
-        openBankApp();
-        return;
-      }
-      escapeToBrowser(payStateToUrl({
-        orderId: r.orderId,
-        amount: r.amount,
-        bank: b,
-        productName: p.name,
-        size: state.size || '',
-        color: state.color || '',
-        customerName: payload.customerName || '',
-        phone: payload.phone || ''
-      }));
-      return;
-    }
-    if (ev.target.id === 'payBankBtn') {
-      const hint = $('#payHint');
-      if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
-      copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
-      openBankApp();
       return;
     }
     if (ev.target.id === 'copyAllBtn') {
@@ -841,7 +726,6 @@ function closeOverlay() {
 
 async function init() {
   $('#year').textContent = new Date().getFullYear();
-  maybeHandoffToBrowser();
 
   $('#grid').addEventListener('click', (e) => {
     const el = e.target.closest('[data-open]');
