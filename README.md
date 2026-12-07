@@ -24,6 +24,26 @@
 
 ---
 
+## 1.1 Одоогийн байршуулалт (live)
+
+| Зүйл | Утга |
+| --- | --- |
+| Сайт | https://kunilovers.duckdns.org |
+| Admin | https://kunilovers.duckdns.org/admin |
+| Сервер | Render (free, Singapore) — `kuni-lovers.onrender.com` |
+| Өгөгдөл | Turso (Singapore) |
+| Код | https://github.com/soul123445454/kuni-lovers |
+| Домэйн | `kunilovers.duckdns.org` (үнэгүй) — дараа нь `kunilovers.mn` руу сольж болно |
+
+Тэмдэглэл:
+- Render-ийн GitHub webhook холбогдоогүй тул код push хийсний дараа deploy-г
+  Render dashboard эсвэл API-аар **гараар** эхлүүлнэ.
+- Free план 15 минут идэвхгүй бол унтардаг тул эхний нээлт 30–50 секунд байж болно.
+- `.mn` домэйн авсны дараа `PUBLIC_BASE_URL`-ыг сольж, Render дээр custom domain
+  нэмэхэд бусад тохиргоо өөрчлөгдөхгүй.
+
+---
+
 ## 2. Локал ажиллуулах
 
 Төслийн `.tools\node` дотор Node.js 24 байна (шаардлагагүй бол өөрийн
