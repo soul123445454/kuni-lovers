@@ -587,31 +587,15 @@ async function copyText(text) {
 }
 
 function openBankApp() {
-  // www.khanbank.com is verified as an Android App Link / iOS Universal Link
-  // for the Khan Bank app (package com.khanbank.retail), so a top-level
-  // navigation launches the app. In-app browsers never verify App Links, so
-  // we go through an intent (Android) or the host app's escape scheme (iOS).
+  // www.khanbank.com is verified as an Android App Link for the Khan Bank app
+  // (com.khanbank.retail). Android only opens verified links automatically, so
+  // we target the package explicitly, which works even when the phone has link
+  // handling turned off; Chrome falls back to the bank site if it fails.
   const url = 'https://www.khanbank.com/';
-  const ua = navigator.userAgent || '';
-  const android = /Android/i.test(ua);
-  const ios = /iPhone|iPad|iPod/i.test(ua);
-
-  if (isEmbeddedBrowser()) {
-    if (android) {
-      const hostPath = url.replace(/^https?:\/\//, '');
-      window.location.href = 'intent://' + hostPath +
-        '#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
-        encodeURIComponent(url) + ';end';
-      return;
-    }
-    if (ios) {
-      if (/Instagram/i.test(ua)) {
-        window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
-      } else {
-        window.location.href = 'x-safari-' + url;
-      }
-      return;
-    }
+  if (/Android/i.test(navigator.userAgent || '')) {
+    window.location.href = 'intent://www.khanbank.com/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
+      encodeURIComponent(url) + ';end';
+    return;
   }
   window.location.href = url;
 }
@@ -693,17 +677,16 @@ function drawBank(p, r, payload) {
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     ${mobile
-      ? (embedded
-          ? `<button class="btn" id="openBrowserBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`
-          : `<button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`)
-      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>`}
-    ${mobile
-      ? `<a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>`
-      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/">Хаан банкны сайт нээх →</a>`}
+      ? `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
+    ${embedded
+        ? `<button class="btn ghost" id="openBrowserBtn">Хаан банкны апп нээх →</button>`
+        : `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>`}`
+      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
+    <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/">Хаан банкны сайт нээх →</a>`}
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
     <p class="meta" id="payHint" style="margin-top:8px">${mobile
-      ? 'Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b>-ээр вебээр нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'
-      : 'Компьютер дээр банкны апп байхгүй — интернэт банкаар нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'}</p>
+      ? '<b>«Хаан банк онлайн нэвтрэх»</b> — хамгийн найдвартай (нэвтрэх нэр, нууц үг эсвэл Passkey). Банкны апп нээгдвэл доорх товчоор шууд шилжүүлж болно. Данс, дүн, утга автоматаар хуулагдсан.'
+      : 'Компьютер дээр банкны апп байхгүй — интернэт банкаар нэвтрэч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'}</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
@@ -718,8 +701,8 @@ function drawBank(p, r, payload) {
     </div>
     <ol class="pay-steps">
       ${mobile
-        ? `<li><b>«Хаан банкны апп нээх»</b> дарна — апп шууд нээгдэнэ.</li>
-      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`
+        ? `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>
+      <li>Банкны апп ашигладаг бол <b>«Хаан банкны апп нээх»</b> дарна.</li>`
         : `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
       <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
@@ -757,8 +740,7 @@ function drawBank(p, r, payload) {
     if (ev.target.id === 'openBrowserBtn') {
       copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
       if (/Android/i.test(navigator.userAgent || '')) {
-        window.location.href = 'intent://www.khanbank.com/#Intent;scheme=https;S.browser_fallback_url=' +
-          encodeURIComponent('https://www.khanbank.com/') + ';end';
+        openBankApp();
         return;
       }
       escapeToBrowser(payStateToUrl({
