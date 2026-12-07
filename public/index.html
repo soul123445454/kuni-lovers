@@ -613,6 +613,32 @@ function openBankApp() {
   window.location.href = url;
 }
 
+function escapeToBrowser(url) {
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) {
+    const hostPath = url.replace(/^https?:\/\//, '');
+    window.location.href = 'intent://' + hostPath +
+      '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent(url) + ';end';
+    return;
+  }
+  if (/Instagram/i.test(ua)) {
+    window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
+    return;
+  }
+  window.location.href = 'x-safari-' + url;
+}
+
+function payStateToUrl(data) {
+  return location.origin + '/?pay=' + encodeURIComponent(JSON.stringify(data));
+}
+
+function readPayState() {
+  const raw = new URLSearchParams(location.search).get('pay');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
@@ -622,11 +648,12 @@ function drawBank(p, r, payload) {
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
-    <button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>
+    ${embedded
+      ? `<button class="btn" id="openBrowserBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`
+      : `<button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`}
+    <a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">${embedded
-      ? 'Товч дармагц Instagram-аас гарч Хаан банкны апп нээгдэнэ. Апп нээгдэхгүй бол «Данс, дүн, утга хуулах» дарж, банкны аппаа гараар нээгээд Paste хийнэ үү.'
-      : 'Товч дармагц Хаан банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.'}</p>
+    <p class="meta" id="payHint" style="margin-top:8px">Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b>-ээр вебээр нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
@@ -640,11 +667,9 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol class="pay-steps">
-      ${embedded
-        ? `<li><b>«Хаан банкны апп нээх»</b> дарна — Instagram-аас гарч банкны апп шууд нээгдэнэ.</li>
-      <li>Апп нээгдэхгүй бол <b>«Данс, дүн, утга хуулах»</b> дарж, банкны аппаа гараар нээнэ.</li>`
-        : `<li><b>«Хаан банкны апп нээх»</b> дарна — данс, дүн, утга автоматаар хуулагдана.</li>`}
-      <li>Банкны апп дээр <b>Шилжүүлэг</b> хийж, <b>Paste</b> хийнэ.</li>
+      <li><b>«Хаан банкны апп нээх»</b> дарна — апп шууд нээгдэнэ.</li>
+      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>
+      <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
@@ -677,19 +702,25 @@ function drawBank(p, r, payload) {
       if (ok) markCopied();
       return;
     }
+    if (ev.target.id === 'openBrowserBtn') {
+      copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
+      escapeToBrowser(payStateToUrl({
+        orderId: r.orderId,
+        amount: r.amount,
+        bank: b,
+        productName: p.name,
+        size: state.size || '',
+        color: state.color || '',
+        customerName: payload.customerName || '',
+        phone: payload.phone || ''
+      }));
+      return;
+    }
     if (ev.target.id === 'payBankBtn') {
       const hint = $('#payHint');
       if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
       copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
       openBankApp();
-      if (embedded) {
-        setTimeout(() => {
-          const h = $('#payHint');
-          if (h && document.visibilityState === 'visible') {
-            h.innerHTML = 'Апп нээгдээгүй бол: <a href="market://details?id=com.khanbank.retail"><b>Play Store-оос «Khan Bank»-ыг нээж «Open» дарна уу</b></a>. Эсвэл дээд талын <b>⋯ → «Браузераар нээх»</b> дараад тэнд «Хаан банкны апп нээх» дарна уу.';
-          }
-        }, 2600);
-      }
       return;
     }
     if (ev.target.id === 'copyAllBtn') {
@@ -799,6 +830,19 @@ async function init() {
       if (site.site.deliveryNote) $('#deliveryNote').textContent = site.site.deliveryNote;
     }
     render();
+
+    const resume = readPayState();
+    if (resume && resume.orderId) {
+      state.color = resume.color || '';
+      state.size = resume.size || '';
+      const rp = { name: resume.productName || 'Захиалга', price: money(resume.amount || 0) };
+      $('#modalBody').innerHTML = '<div class="pd" style="grid-template-columns:1fr"><div class="pd-info"></div></div>';
+      openOverlay();
+      drawBank(rp, { orderId: resume.orderId, amount: resume.amount, bank: resume.bank || {} },
+        { customerName: resume.customerName || '', phone: resume.phone || '' });
+      try { history.replaceState(null, '', '/'); } catch {}
+      return;
+    }
 
     const deep = location.pathname.match(/^\/p\/([^/]+)\/?$/);
     if (deep) {
