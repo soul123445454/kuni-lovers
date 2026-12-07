@@ -779,8 +779,12 @@ function priceNumber(value) {
   return Number(String(value || "").replace(/[^\d]/g, "")) || 0;
 }
 
-function renderIndexHtml() {
+function renderIndexHtml(req) {
   let html = fs.readFileSync(INDEX_HTML, "utf8");
+  const origin = baseUrl(req);
+  const host = origin.replace(/^https?:\/\//, "");
+  html = html.split("https://kunilovers.mn").join(origin);
+  html = html.split("kunilovers.mn").join(host);
   const verification = process.env.GOOGLE_SITE_VERIFICATION;
   if (verification) {
     html = html.replace(
@@ -791,9 +795,9 @@ function renderIndexHtml() {
   return html;
 }
 
-app.get("/", (_req, res) => {
+app.get("/", (req, res) => {
   res.setHeader("Cache-Control", "no-cache");
-  res.type("html").send(renderIndexHtml());
+  res.type("html").send(renderIndexHtml(req));
 });
 
 app.get("/robots.txt", (req, res) => {

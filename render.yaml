@@ -21,7 +21,7 @@ services:
       - key: OWNER_NAME
         value: KUNI Owner
       - key: PUBLIC_BASE_URL
-        value: https://kunilovers.mn
+        value: https://kunilovers.duckdns.org
       - key: GOOGLE_SITE_VERIFICATION
         sync: false
       - key: TURSO_DATABASE_URL
