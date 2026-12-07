@@ -575,23 +575,6 @@ function openInExternalBrowser(targetUrl) {
   window.open(url, '_blank', 'noopener');
 }
 
-function maybeOpenInBrowser() {
-  if (!isEmbeddedBrowser()) return;
-  const bar = document.createElement('div');
-  bar.id = 'openBrowserBar';
-  bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#111;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px;font-size:12.5px;line-height:1.45;flex-wrap:wrap;text-align:center';
-  bar.innerHTML = '<span>Банкны апп нээхийн тулд гадаад браузераар нээнэ үү.</span>' +
-    '<button type="button" style="background:#fff;color:#111;border:0;border-radius:20px;padding:8px 16px;font-size:12.5px;font-weight:600;cursor:pointer">Chrome-оор нээх →</button>';
-  bar.querySelector('button').addEventListener('click', () => openInExternalBrowser());
-  document.body.prepend(bar);
-  try {
-    if (!sessionStorage.getItem('kuniExtTried')) {
-      sessionStorage.setItem('kuniExtTried', '1');
-      setTimeout(() => openInExternalBrowser(), 1500);
-    }
-  } catch {}
-}
-
 function payStateToUrl(data) {
   return location.origin + '/?pay=' + encodeURIComponent(JSON.stringify(data));
 }
@@ -665,7 +648,7 @@ function drawBank(p, r, payload) {
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Банкны шилжүүлэг</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
-    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та Messenger / Instagram дотор байна. Доорх товчийг дарахад сайт <b>Chrome-оор нээгдэж</b>, тэнд банкны апп шууд ажиллана.</div>` : ''}
+    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.7">Та <b>Messenger / Instagram</b> дотор байна. Meta-гийн доторх browser гадаад апп нээхийг хориглодог тул банкны апп шууд нээгдэхгүй.<br><b>Хэрхэн төлөх:</b> ① доорх товчоор данс, дүн, утгыг хуулна ② утасны банкны аппаа гараар нээж шилжүүлэг хийнэ ③ «Төлсөн — мэдэгдэх» дарна.<br><b>Эсвэл:</b> баруун дээд <b>⋯ → «Браузераар нээх»</b> дарж Chrome-оор нээвэл «Хаан банкны апп нээх» товч шууд ажиллана.</div>` : ''}
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
@@ -680,10 +663,10 @@ function drawBank(p, r, payload) {
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>
-    <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Товч дармагц банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.</p>
-    <p class="meta">Өөр банк (Голомт, TDB, Хас, Төрийн…) ашигладаг бол «Данс, дүн, утга хуулах» дараад өөрийн банкны аппаар шилжүүлнэ үү.</p>
+    <button class="btn" id="payBankBtn" style="margin-top:14px">${embedded ? 'Данс, дүн, утга хуулах' : 'Хаан банкны апп нээх →'}</button>
+    ${embedded ? '' : '<button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>'}
+    <p class="meta" id="payHint" style="margin-top:8px">${embedded ? 'Товч дарж мэдээллээ хуулаад, банкны аппаа гараар нээж шилжүүлэг хийнэ үү.' : 'Товч дармагц банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.'}</p>
+    <p class="meta">Өөр банк (Голомт, TDB, Хас, Төрийн…) ашигладаг бол мэдээллээ хуулаад өөрийн банкны аппаар шилжүүлнэ үү.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
@@ -699,17 +682,7 @@ function drawBank(p, r, payload) {
       await copyText(fullCopy);
       const hint = $('#payHint');
       if (isEmbeddedBrowser()) {
-        if (hint) hint.textContent = 'Chrome нээгдэж байна… Тэнд «Хаан банкны апп нээх» дарахад апп шууд нээгдэнэ.';
-        openInExternalBrowser(payStateToUrl({
-          orderId: r.orderId,
-          amount: r.amount,
-          bank: b,
-          productName: p.name,
-          size: state.size || '',
-          color: state.color || '',
-          customerName: payload.customerName || '',
-          phone: payload.phone || ''
-        }));
+        if (hint) hint.textContent = 'Данс, дүн, утга хуулагдлаа. Messenger дотор банкны апп нээгдэхгүй — утасны банкны аппаа гараар нээж шилжүүлэг хийнэ үү. Эсвэл баруун дээд ⋯ → «Браузераар нээх» дарж Chrome-оор нээнэ үү.';
         return;
       }
       if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
@@ -796,7 +769,6 @@ function closeOverlay() {
 
 async function init() {
   $('#year').textContent = new Date().getFullYear();
-  maybeOpenInBrowser();
 
   $('#grid').addEventListener('click', (e) => {
     const el = e.target.closest('[data-open]');
