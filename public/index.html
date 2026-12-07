@@ -686,7 +686,7 @@ function drawBank(p, r, payload) {
         setTimeout(() => {
           const h = $('#payHint');
           if (h && document.visibilityState === 'visible') {
-            h.innerHTML = 'Апп нээгдээгүй бол: дээд талын <b>⋯ → «Браузераар нээх»</b> дараад тэнд «Хаан банкны апп нээх» дарна уу. Эсвэл <b>«Данс, дүн, утга хуулах»</b>-ыг дарж, банкны аппаа гараар нээнэ үү.';
+            h.innerHTML = 'Апп нээгдээгүй бол: <a href="market://details?id=com.khanbank.retail"><b>Play Store-оос «Khan Bank»-ыг нээж «Open» дарна уу</b></a>. Эсвэл дээд талын <b>⋯ → «Браузераар нээх»</b> дараад тэнд «Хаан банкны апп нээх» дарна уу.';
           }
         }, 2600);
       }
