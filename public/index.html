@@ -556,6 +556,52 @@ function isEmbeddedBrowser() {
   return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|KAKAOTALK|LinkedInApp/i.test(ua);
 }
 
+function openInExternalBrowser(targetUrl) {
+  const url = targetUrl || location.href;
+  const ua = navigator.userAgent || '';
+  if (/Android/i.test(ua)) {
+    const hostPath = url.replace(/^https?:\/\//, '');
+    const intent =
+      'intent://' + hostPath +
+      '#Intent;scheme=https;package=com.android.chrome' +
+      ';S.browser_fallback_url=' + encodeURIComponent(url) + ';end';
+    window.location.href = intent;
+    return;
+  }
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    window.location.href = 'x-safari-' + url;
+    return;
+  }
+  window.open(url, '_blank', 'noopener');
+}
+
+function maybeOpenInBrowser() {
+  if (!isEmbeddedBrowser()) return;
+  const bar = document.createElement('div');
+  bar.id = 'openBrowserBar';
+  bar.style.cssText = 'position:sticky;top:0;z-index:9999;background:#111;color:#fff;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 14px;font-size:12.5px;line-height:1.45;flex-wrap:wrap;text-align:center';
+  bar.innerHTML = '<span>Банкны апп нээхийн тулд гадаад браузераар нээнэ үү.</span>' +
+    '<button type="button" style="background:#fff;color:#111;border:0;border-radius:20px;padding:8px 16px;font-size:12.5px;font-weight:600;cursor:pointer">Chrome-оор нээх →</button>';
+  bar.querySelector('button').addEventListener('click', () => openInExternalBrowser());
+  document.body.prepend(bar);
+  try {
+    if (!sessionStorage.getItem('kuniExtTried')) {
+      sessionStorage.setItem('kuniExtTried', '1');
+      setTimeout(() => openInExternalBrowser(), 1500);
+    }
+  } catch {}
+}
+
+function payStateToUrl(data) {
+  return location.origin + '/?pay=' + encodeURIComponent(JSON.stringify(data));
+}
+
+function readPayState() {
+  const raw = new URLSearchParams(location.search).get('pay');
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+
 async function copyText(text) {
   try {
     if (navigator.clipboard && window.isSecureContext) {
@@ -619,7 +665,7 @@ function drawBank(p, r, payload) {
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Банкны шилжүүлэг</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
-    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та Messenger / Instagram дотор байна. Доорх товч банкны апп нээнэ. Хэрэв нээгдэхгүй бол баруун дээд ⋯ → <b>«Chrome-оор нээх»</b> дарж дахин оролдоно уу.</div>` : ''}
+    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та Messenger / Instagram дотор байна. Доорх товчийг дарахад сайт <b>Chrome-оор нээгдэж</b>, тэнд банкны апп шууд ажиллана.</div>` : ''}
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
@@ -652,6 +698,20 @@ function drawBank(p, r, payload) {
     if (ev.target.id === 'payBankBtn') {
       await copyText(fullCopy);
       const hint = $('#payHint');
+      if (isEmbeddedBrowser()) {
+        if (hint) hint.textContent = 'Chrome нээгдэж байна… Тэнд «Хаан банкны апп нээх» дарахад апп шууд нээгдэнэ.';
+        openInExternalBrowser(payStateToUrl({
+          orderId: r.orderId,
+          amount: r.amount,
+          bank: b,
+          productName: p.name,
+          size: state.size || '',
+          color: state.color || '',
+          customerName: payload.customerName || '',
+          phone: payload.phone || ''
+        }));
+        return;
+      }
       if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
       openBankApp();
       return;
@@ -736,6 +796,7 @@ function closeOverlay() {
 
 async function init() {
   $('#year').textContent = new Date().getFullYear();
+  maybeOpenInBrowser();
 
   $('#grid').addEventListener('click', (e) => {
     const el = e.target.closest('[data-open]');
@@ -764,6 +825,20 @@ async function init() {
       if (site.site.deliveryNote) $('#deliveryNote').textContent = site.site.deliveryNote;
     }
     render();
+
+    const resume = readPayState();
+    if (resume && resume.orderId) {
+      state.color = resume.color || '';
+      state.size = resume.size || '';
+      const rp = { name: resume.productName || 'Захиалга', price: money(resume.amount || 0) };
+      $('#modalBody').innerHTML = '<div class="pd" style="grid-template-columns:1fr"><div class="pd-info"></div></div>';
+      openOverlay();
+      drawBank(rp, { orderId: resume.orderId, amount: resume.amount, bank: resume.bank || {} },
+        { customerName: resume.customerName || '', phone: resume.phone || '' });
+      try { history.replaceState(null, '', '/'); } catch {}
+      return;
+    }
+
     const deep = location.pathname.match(/^\/p\/([^/]+)\/?$/);
     if (deep) {
       const id = decodeURIComponent(deep[1]);
