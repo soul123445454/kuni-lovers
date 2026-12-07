@@ -277,11 +277,13 @@ tr:hover td{background:#fcfcfc}
   <section id="tab-account" class="hidden">
     <div class="split">
       <div class="card">
-        <div class="eyebrow">Нууц үг</div>
-        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 14px">Солих</h2>
-        <form id="passForm">
+        <div class="eyebrow">Бүртгэл</div>
+        <h2 style="font:600 20px 'Playfair Display',serif;margin:6px 0 6px">Нууц үг солих</h2>
+        <p class="hint">Нэвтэрч буй: <b id="accEmail">—</b></p>
+        <form id="passForm" style="margin-top:12px">
           <div class="field"><label for="curPass">Одоогийн нууц үг</label><input id="curPass" type="password" autocomplete="current-password" required></div>
           <div class="field" style="margin-top:12px"><label for="newPass">Шинэ нууц үг</label><input id="newPass" type="password" autocomplete="new-password" required minlength="6"></div>
+          <div class="field" style="margin-top:12px"><label for="newPass2">Шинэ нууц үг (дахин)</label><input id="newPass2" type="password" autocomplete="new-password" required minlength="6"></div>
           <button class="btn" style="margin-top:16px" type="submit">Хадгалах</button>
         </form>
       </div>
@@ -483,6 +485,8 @@ function startApp() {
   $('#who').classList.remove('hidden');
   const isOwner = app.user.role === 'owner';
   $('#who').innerHTML = `<span>${esc(app.user.name || app.user.email)}</span><span class="pill ${isOwner ? 'owner' : ''}">${isOwner ? 'Owner' : 'Admin'}</span>`;
+  const accEmail = $('#accEmail');
+  if (accEmail) accEmail.textContent = app.user.email || '—';
   $$('[data-owner]').forEach(el => el.classList.toggle('hidden', !isOwner));
   if (!isOwner && app.tab === 'users') app.tab = 'products';
   switchTab(app.tab);
@@ -970,16 +974,23 @@ $('#settingsForm').addEventListener('submit', async (e) => {
 
 $('#passForm').addEventListener('submit', async (e) => {
   e.preventDefault();
+  const next = $('#newPass').value;
+  const again = $('#newPass2').value;
+  if (next !== again) {
+    toast('Шинэ нууц үг хоёр удаа ижил биш байна', 'err');
+    return;
+  }
   const btn = e.currentTarget.querySelector('.btn');
   btn.disabled = true;
   try {
     await api('/api/admin/password', {
       method: 'PUT',
-      body: JSON.stringify({ current: $('#curPass').value, next: $('#newPass').value })
+      body: JSON.stringify({ current: $('#curPass').value, next })
     });
-    toast('Нууц үг солигдлоо', 'ok');
+    toast('Нууц үг солигдлоо. Дараагийн нэвтрэлтэд шинэ нууц үгээ ашиглана.', 'ok');
     $('#curPass').value = '';
     $('#newPass').value = '';
+    $('#newPass2').value = '';
   } catch (err) { toast(err.message, 'err'); }
   finally { btn.disabled = false; }
 });

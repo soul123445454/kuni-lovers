@@ -2,7 +2,7 @@
 <html lang="mn">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>KUNI.LOVERS — Онлайн дэлгүүр</title>
 <meta name="description" content="KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай.">
 <link rel="canonical" href="https://kunilovers.mn/">
@@ -52,7 +52,7 @@ button{font:inherit;color:inherit}
 img{display:block}
 :focus-visible{outline:2px solid #333;outline-offset:3px;border-radius:4px}
 
-.top{background:var(--dark);color:#fff;text-align:center;padding:10px;font-size:11px;letter-spacing:2px}
+.top{background:var(--dark);color:#fff;text-align:center;padding:10px;font-size:11px;letter-spacing:2px;padding-top:calc(10px + env(safe-area-inset-top))}
 header{max-width:1180px;margin:auto;padding:25px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);position:relative}
 .logo{font:600 27px 'Playfair Display',serif;letter-spacing:3px;white-space:nowrap}
 .logo b{color:var(--accent)}
@@ -200,6 +200,7 @@ nav a:hover{color:#111}
   .pd-info{max-height:none;padding:22px 20px 26px}
 }
 @media(max-width:620px){
+  .top{font-size:10px;letter-spacing:1px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));line-height:1.5}
   header{padding:19px;flex-wrap:wrap;gap:14px}
   nav{gap:13px;font-size:12px}
   nav a:not(.ig){display:none}
@@ -550,22 +551,10 @@ function infoBlock(p, payload, extra) {
   </div>`;
 }
 
-function openKhanBank() {
-  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+function openBankWeb() {
   const web = 'https://e.khanbank.com/';
-  if (!isMobile) {
-    window.open(web, '_blank', 'noopener');
-    return;
-  }
-  const fallback = setTimeout(() => { window.location.href = web; }, 1500);
-  const cancel = () => {
-    if (document.hidden) {
-      clearTimeout(fallback);
-      document.removeEventListener('visibilitychange', cancel);
-    }
-  };
-  document.addEventListener('visibilitychange', cancel);
-  window.location.href = 'khanbank://';
+  const w = window.open(web, '_blank', 'noopener');
+  if (!w) window.location.href = web;
 }
 
 function drawBank(p, r, payload) {
@@ -583,8 +572,8 @@ function drawBank(p, r, payload) {
     </div>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
     <p class="meta"><b>Аль ч банкны аппаар</b> дээрх данс руу шилжүүлж болно — Голомт, TDB, Хас, Төрийн банк гэх мэт. Мөнгө хүлээн авагчийн дансанд орно.</p>
-    <button class="btn" id="payBankBtn">Төлөх — Хаан банкны апп нээх</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Данс, гүйлгээний утгыг хуулж аваад банкны апп дээр шилжүүлэг хийнэ үү. Дараа нь «Төлсөн — мэдэгдэх» дарна.</p>
+    <button class="btn" id="payBankBtn">Төлөх — Хаан банкны веб банк нээх</button>
+    <p class="meta" id="payHint" style="margin-top:8px">Утсан дээрээ банкны аппаа нээж (Хаан, Голомт, TDB, Хас, Төрийн…), доорх данс руу шилжүүлнэ үү. Дараа нь «Төлсөн — мэдэгдэх» дарна.</p>
     <p class="meta">Өөр банк ашигладаг бол өөрийн банкны аппаа нээж, дээрх данс руу шилжүүлнэ үү. Хаан банкны веб: <a href="https://e.khanbank.com/" target="_blank" rel="noopener">e.khanbank.com</a>.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
@@ -599,8 +588,8 @@ function drawBank(p, r, payload) {
     if (ev.target.id === 'payBankBtn') {
       try { await navigator.clipboard.writeText(r.orderId); } catch {}
       const hint = $('#payHint');
-      if (hint) hint.textContent = 'Захиалгын дугаар хуулагдлаа. Банкны апп дээр шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
-      openKhanBank();
+      if (hint) hint.textContent = 'Банкны апп эсвэл веб банкаар шилжүүлэг хийгээд, буцаж «Төлсөн — мэдэгдэх» дарна уу.';
+      openBankWeb();
       return;
     }
     if (ev.target.id === 'claimBtn') {
