@@ -621,7 +621,7 @@ function escapeToBrowser(url) {
   if (/Android/i.test(ua)) {
     const hostPath = url.replace(/^https?:\/\//, '');
     window.location.href = 'intent://' + hostPath +
-      '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      '#Intent;scheme=https;S.browser_fallback_url=' +
       encodeURIComponent(url) + ';end';
     return true;
   }
@@ -696,10 +696,10 @@ function drawBank(p, r, payload) {
       ? (embedded
           ? `<button class="btn" id="openBrowserBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`
           : `<button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`)
-      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>`}
+      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>`}
     ${mobile
-      ? `<a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>`
-      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Хаан банкны сайт нээх →</a>`}
+      ? `<a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>`
+      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/">Хаан банкны сайт нээх →</a>`}
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
     <p class="meta" id="payHint" style="margin-top:8px">${mobile
       ? 'Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b>-ээр вебээр нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'
@@ -756,6 +756,11 @@ function drawBank(p, r, payload) {
     }
     if (ev.target.id === 'openBrowserBtn') {
       copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
+      if (/Android/i.test(navigator.userAgent || '')) {
+        window.location.href = 'intent://www.khanbank.com/#Intent;scheme=https;S.browser_fallback_url=' +
+          encodeURIComponent('https://www.khanbank.com/') + ';end';
+        return;
+      }
       escapeToBrowser(payStateToUrl({
         orderId: r.orderId,
         amount: r.amount,
