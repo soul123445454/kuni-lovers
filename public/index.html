@@ -335,7 +335,8 @@ const state = {
   color: null,
   size: null,
   order: null,
-  poll: null
+  poll: null,
+  handoff: ''
 };
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -608,27 +609,48 @@ function openBankApp() {
     encodeURIComponent(url) + ';end';
 
   if (/Android/i.test(ua)) {
-    // Chrome / Samsung Internet launch the app straight from intent://.
-    if (!isEmbeddedBrowser()) { window.location.href = intent; return; }
-    // Instagram's WebView ignores intents, so try it silently first and only
-    // show a manual link when the app did not come to the front.
+    if (!isEmbeddedBrowser()) {
+      // A real browser launches the app straight from intent://.
+      window.location.href = intent;
+      return;
+    }
+    // Instagram's WebView rejects intents, so try silently and, when nothing
+    // happens, hand the phone over to Chrome where the checkout reopens and
+    // the bank app is launched automatically.
     fireIntent(intent);
     setTimeout(() => {
       if (document.visibilityState !== 'visible') return;
-      const box = $('#appFallback');
-      if (box) box.style.display = 'block';
-    }, 1300);
+      if (state.handoff) {
+        const hostPath = state.handoff.replace(/^https?:\/\//, '');
+        fireIntent('intent://' + hostPath +
+          '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+          encodeURIComponent(state.handoff) + ';end');
+      }
+      setTimeout(() => {
+        if (document.visibilityState !== 'visible') return;
+        const box = $('#appFallback');
+        if (box) box.style.display = 'block';
+      }, 1200);
+    }, 900);
     return;
   }
 
-  if (/iPhone|iPad|iPod/i.test(ua) && isEmbeddedBrowser() && /Instagram/i.test(ua)) {
-    // Instagram's in-app browser never follows Universal Links; Safari does and
-    // shows the "Open in 'Khan Bank'?" prompt right away.
-    window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
-    return;
+  if (/iPhone|iPad|iPod/i.test(ua) && isEmbeddedBrowser()) {
+    // Instagram never follows Universal Links. Opening the checkout in Safari
+    // makes iOS show the "Open in 'Khan Bank'?" prompt right away.
+    if (state.handoff) {
+      window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(state.handoff);
+      setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          const box = $('#appFallback');
+          if (box) box.style.display = 'block';
+        }
+      }, 1400);
+      return;
+    }
   }
 
-  // Safari / iOS: Universal Link → "Open in 'Khan Bank'?" → app.
+  // Safari / mobile browsers: Universal Link → "Open in 'Khan Bank'?" → app.
   window.location.href = url;
 }
 
@@ -637,6 +659,16 @@ function drawBank(p, r, payload) {
   const bankBox = $('#modalBody .pd-info');
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
+  state.handoff = location.origin + '/?pay=' + encodeURIComponent(JSON.stringify({
+    orderId: r.orderId,
+    amount: r.amount,
+    bank: b,
+    productName: p.name,
+    size: state.size || '',
+    color: state.color || '',
+    customerName: payload.customerName || '',
+    phone: payload.phone || ''
+  })) + '&go=bank';
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
@@ -645,7 +677,7 @@ function drawBank(p, r, payload) {
     ${mobile
       ? `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>
     <div id="appFallback" style="display:none">
-      <p class="meta" style="margin-top:8px">Апп автоматаар нээгдэхгүй бол доорх товчоор нээнэ үү (Instagram дотор апп нээхийг хязгаарладаг).</p>
+      <p class="meta" style="margin-top:8px">Instagram дотор апп шууд нээхийг хязгаарладаг. Дээд талын <b>⋯</b> → <b>«Open in browser»</b> дарж нээгээд, «Хаан банкны апп нээх» дарна уу.</p>
       <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
     </div>`
       : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Хаан банкны сайт нээх →</a>`}
@@ -820,6 +852,7 @@ async function init() {
 
     const resume = readPayState();
     if (resume && resume.orderId) {
+      const goBank = new URLSearchParams(location.search).get('go') === 'bank';
       state.color = resume.color || '';
       state.size = resume.size || '';
       const rp = { name: resume.productName || 'Захиалга', price: money(resume.amount || 0) };
@@ -828,6 +861,7 @@ async function init() {
       drawBank(rp, { orderId: resume.orderId, amount: resume.amount, bank: resume.bank || {} },
         { customerName: resume.customerName || '', phone: resume.phone || '' });
       try { history.replaceState(null, '', '/'); } catch {}
+      if (goBank) setTimeout(() => { try { openBankApp(); } catch {} }, 500);
       return;
     }
 
