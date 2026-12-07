@@ -686,17 +686,24 @@ function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
   const embedded = isEmbeddedBrowser();
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
-    ${embedded
-      ? `<button class="btn" id="openBrowserBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`
-      : `<button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`}
-    <a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>
+    ${mobile
+      ? (embedded
+          ? `<button class="btn" id="openBrowserBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`
+          : `<button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>`)
+      : `<a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>`}
+    ${mobile
+      ? `<a class="btn ghost" id="webBankBtn" style="text-align:center" href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банк онлайн нэвтрэх →</a>`
+      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Хаан банкны сайт нээх →</a>`}
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b>-ээр вебээр нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.</p>
+    <p class="meta" id="payHint" style="margin-top:8px">${mobile
+      ? 'Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b>-ээр вебээр нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'
+      : 'Компьютер дээр банкны апп байхгүй — интернэт банкаар нэвтэрч шилжүүлнэ үү. Данс, дүн, утга автоматаар хуулагдсан.'}</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
@@ -710,8 +717,10 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol class="pay-steps">
-      <li><b>«Хаан банкны апп нээх»</b> дарна — апп шууд нээгдэнэ.</li>
-      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>
+      ${mobile
+        ? `<li><b>«Хаан банкны апп нээх»</b> дарна — апп шууд нээгдэнэ.</li>
+      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`
+        : `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
       <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
