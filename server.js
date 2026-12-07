@@ -244,9 +244,31 @@ async function createOrder(req, { method, product, amount, payment, id = uid() }
   return { id, amount };
 }
 
+const rateBuckets = new Map();
+
+function hitRateLimit(req, name, limit, windowMs) {
+  const now = Date.now();
+  const id = `${name}:${req.ip || "unknown"}`;
+  let b = rateBuckets.get(id);
+  if (!b || now > b.reset) {
+    b = { count: 0, reset: now + windowMs };
+    rateBuckets.set(id, b);
+  }
+  b.count += 1;
+  if (rateBuckets.size > 5000) {
+    for (const [k, v] of rateBuckets) {
+      if (now > v.reset) rateBuckets.delete(k);
+    }
+  }
+  return b.count > limit;
+}
+
 app.post(
   "/api/orders",
   h(async (req, res) => {
+    if (hitRateLimit(req, "order", 10, 10 * 60 * 1000)) {
+      throw httpError(429, "Хэт олон захиалга илгээгдлээ. Хэсэг хүлээгээд дахин оролдоно уу.");
+    }
     const body = req.body || {};
     const row = await get(`SELECT * FROM products WHERE id = ?`, [body.productId]);
     if (!row) throw httpError(404, "Бараа олдсонгүй");
@@ -275,6 +297,9 @@ app.post(
   "/api/checkout/qpay",
   h(async (req, res) => {
     if (!isQpayConfigured()) throw httpError(503, "QPay тохируулаагүй байна");
+    if (hitRateLimit(req, "qpay", 10, 10 * 60 * 1000)) {
+      throw httpError(429, "Хэт олон нэхэмжлэл үүсгэлээ. Хэсэг хүлээгээд дахин оролдоно уу.");
+    }
     const body = req.body || {};
     const row = await get(`SELECT * FROM products WHERE id = ?`, [body.productId]);
     if (!row) throw httpError(404, "Бараа олдсонгүй");
@@ -347,6 +372,7 @@ app.post(
 app.post(
   "/api/qpay/callback",
   h(async (req, res) => {
+    if (hitRateLimit(req, "qpaycb", 60, 60 * 1000)) return res.json({ ok: true });
     const invoiceId =
       req.body?.invoice_id || req.body?.object_id || req.query?.invoice_id || null;
     if (!invoiceId) return res.json({ ok: true });
