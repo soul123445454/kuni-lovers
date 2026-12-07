@@ -182,7 +182,10 @@ nav a:hover{color:#111}
 .bank-row:last-child{border-bottom:0}
 .bank-row span{color:#888}
 .bank-row b{text-align:right;word-break:break-all}
-.copy-btn{border:1px solid #ddd;background:#fff;border-radius:20px;font-size:10px;padding:3px 8px;cursor:pointer;margin-left:6px}
+.copy-btn{border:1px solid #ddd;background:#fff;border-radius:20px;font-size:11px;padding:6px 12px;cursor:pointer;margin-left:8px;color:#333;white-space:nowrap}
+.copy-btn:active{background:#efefef}
+.pay-steps{margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)}
+.pay-steps b{color:#222}
 .qpay-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .qpay-apps a{border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:12px;background:#fff}
 .qpay-apps a:hover{border-color:#999}
@@ -552,6 +555,9 @@ function infoBlock(p, payload, extra) {
 }
 
 function isEmbeddedBrowser() {
+  try {
+    if (new URLSearchParams(location.search).get('embed') === '1') return true;
+  } catch {}
   const ua = navigator.userAgent || '';
   return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|KAKAOTALK|LinkedInApp/i.test(ua);
 }
@@ -590,10 +596,21 @@ function drawBank(p, r, payload) {
   const embedded = isEmbeddedBrowser();
   const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
-    <h2>Банкны шилжүүлэг</h2>
+    <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
-    ${embedded ? `<div class="alert" style="background:#f1f8f2;border:1px solid #cfe6d4;color:#2f6b40;font-size:12.5px;line-height:1.7">Доорх <b>«Хаан банкны апп нээх»</b> товч дармагц Хаан банкны апп нээгдэнэ. Хэрэв апп нээгдэхгүй бол банкны сайт харагдана — баруун дээд <b>⋯ → «Браузераар нээх»</b> дарж Chrome-оор нээнэ үү.</div>` : ''}
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
+    <button class="btn" id="${embedded ? 'copyAllBtn' : 'payBankBtn'}" style="margin-top:14px">${embedded ? 'Данс, дүн, утга хуулах' : 'Хаан банкны апп нээх →'}</button>
+    ${embedded
+      ? `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>`
+      : `<button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>`}
+    <p class="meta" id="payHint" style="margin-top:8px">${embedded
+      ? 'Messenger/Instagram дотор апп шууд нээгдэхгүй байж болно — тэгвэл банкны аппаа гараар нээж, хуулсан мэдээллийг Paste хийнэ үү.'
+      : 'Товч дармагц Хаан банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.'}</p>
+    <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
+    <div id="copyFallback" style="display:none">
+      <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
+      <textarea id="copyFallbackArea" readonly rows="3" style="width:100%;font-size:12px;line-height:1.6;border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;color:#222;resize:none"></textarea>
+    </div>
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
       <div class="bank-row"><span>Данс</span><b>${esc(b.account || '')}<button class="copy-btn" data-copy="${esc(b.account || '')}">хуулах</button></b></div>
@@ -601,29 +618,45 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Дүн</span><b>${money(r.amount)}<button class="copy-btn" data-copy="${r.amount}">хуулах</button></b></div>
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
-    <ol style="margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)">
-      <li><b>«Хаан банкны апп нээх»</b> дарна — данс, дүн, утга автоматаар хуулагдана.</li>
-      <li>Банкны апп дээр <b>Шилжүүлэг</b> хийж, хуулсан мэдээллийг буулгана.</li>
+    <ol class="pay-steps">
+      <li><b>«Данс, дүн, утга хуулах»</b> дарна (эсвэл доорх мөр бүрийн <b>хуулах</b>).</li>
+      <li>Утасныхаа <b>банкны аппыг</b> нээж <b>Шилжүүлэг</b> хэсэгт орно.</li>
+      <li>Хуулсан данс, дүн, утгыг <b>Paste</b> хийж илгээнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>
-    <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Товч дармагц банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.</p>
     <p class="meta">Өөр банк (Голомт, TDB, Хас, Төрийн…) ашигладаг бол мэдээллээ хуулаад өөрийн банкны аппаар шилжүүлнэ үү.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
+
+  const markCopied = () => {
+    const el = $('#copyState');
+    if (el) el.style.display = 'block';
+    const fb = $('#copyFallback');
+    if (fb) fb.style.display = 'none';
+  };
+  const showFallback = () => {
+    const fb = $('#copyFallback');
+    const ta = $('#copyFallbackArea');
+    if (!fb || !ta) return;
+    ta.value = fullCopy;
+    fb.style.display = 'block';
+    try { ta.focus(); ta.select(); } catch {}
+  };
+  copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
 
   $('#modalBody').onclick = async (ev) => {
     const cp = ev.target.closest('[data-copy]');
     if (cp) {
       const ok = await copyText(cp.dataset.copy);
       cp.textContent = ok ? 'хуулагдлаа' : 'гараар хуулна уу';
+      if (ok) markCopied();
       return;
     }
     if (ev.target.id === 'payBankBtn') {
-      await copyText(fullCopy);
+      const ok = await copyText(fullCopy);
+      if (ok) markCopied();
       const hint = $('#payHint');
       if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
       openBankApp();
@@ -631,10 +664,9 @@ function drawBank(p, r, payload) {
     }
     if (ev.target.id === 'copyAllBtn') {
       const ok = await copyText(fullCopy);
+      if (ok) markCopied(); else showFallback();
       const hint = $('#payHint');
-      if (hint) hint.textContent = ok
-        ? 'Данс, дүн, захиалгын дугаар хуулагдлаа. Банкны аппаараа шилжүүлэг хийнэ үү.'
-        : 'Хуулах боломжгүй бол дээрх мэдээллийг гараар бичнэ үү.';
+      if (hint && ok) hint.textContent = 'Данс, дүн, захиалгын дугаар хуулагдлаа. Банкны аппаараа шилжүүлэг хийнэ үү.';
       return;
     }
     if (ev.target.id === 'claimBtn') {
