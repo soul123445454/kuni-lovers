@@ -186,6 +186,9 @@ nav a:hover{color:#111}
 .copy-btn:active{background:#efefef}
 .pay-steps{margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)}
 .pay-steps b{color:#222}
+#escapeBar{position:sticky;top:0;z-index:999;display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;background:#1f1f1f;color:#fff;padding:9px 14px;font-size:12.5px;line-height:1.4;text-align:center}
+#escapeBar button{background:#fff;color:#111;border:0;border-radius:20px;padding:7px 14px;font-size:12.5px;font-weight:600;cursor:pointer;font-family:inherit;white-space:nowrap}
+#escapeBar button.x{background:transparent;color:#bbb;padding:4px 6px;font-size:13px}
 .qpay-apps{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .qpay-apps a{border:1px solid var(--line);border-radius:20px;padding:8px 14px;font-size:12px;background:#fff}
 .qpay-apps a:hover{border-color:#999}
@@ -620,13 +623,53 @@ function escapeToBrowser(url) {
     window.location.href = 'intent://' + hostPath +
       '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
       encodeURIComponent(url) + ';end';
-    return;
+    return true;
   }
   if (/Instagram/i.test(ua)) {
     window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
-    return;
+    return true;
   }
-  window.location.href = 'x-safari-' + url;
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    window.location.href = 'x-safari-' + url;
+    return true;
+  }
+  return false;
+}
+
+function showEscapeBar(target) {
+  if (document.getElementById('escapeBar')) return;
+  const bar = document.createElement('div');
+  bar.id = 'escapeBar';
+  bar.innerHTML = '<span>Банкны апп шууд нээгдэхийн тулд браузераар нээнэ үү</span>' +
+    '<button type="button" class="go">Браузераар нээх →</button>' +
+    '<button type="button" class="x" aria-label="Хаах">✕</button>';
+  bar.querySelector('.go').addEventListener('click', () => {
+    if (!escapeToBrowser(target)) window.open(target, '_blank', 'noopener');
+  });
+  bar.querySelector('.x').addEventListener('click', () => bar.remove());
+  document.body.prepend(bar);
+}
+
+function maybeHandoffToBrowser() {
+  if (!isEmbeddedBrowser()) return;
+  let target;
+  try {
+    const u = new URL(location.href);
+    if (u.searchParams.get('ext') === '1') return;
+    u.searchParams.set('ext', '1');
+    target = u.toString();
+  } catch { return; }
+  const ua = navigator.userAgent || '';
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  let tried = false;
+  try { tried = sessionStorage.getItem('kuniHandoff') === '1'; } catch {}
+  if (isIOS && !tried) {
+    try { sessionStorage.setItem('kuniHandoff', '1'); } catch {}
+    escapeToBrowser(target);
+  }
+  setTimeout(() => {
+    if (document.visibilityState === 'visible') showEscapeBar(target);
+  }, isIOS ? 1600 : 500);
 }
 
 function payStateToUrl(data) {
@@ -802,6 +845,7 @@ function closeOverlay() {
 
 async function init() {
   $('#year').textContent = new Date().getFullYear();
+  maybeHandoffToBrowser();
 
   $('#grid').addEventListener('click', (e) => {
     const el = e.target.closest('[data-open]');
