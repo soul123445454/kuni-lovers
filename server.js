@@ -2,6 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cookieParser from "cookie-parser";
 import path from "node:path";
+import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 import {
   initDb,
@@ -42,8 +43,14 @@ app.use((req, res, next) => {
   next();
 });
 
+app.use(["/admin", "/admin.html"], (_req, res, next) => {
+  res.setHeader("X-Robots-Tag", "noindex, nofollow");
+  next();
+});
+
 app.use(
   express.static(path.join(__dirname, "public"), {
+    index: false,
     maxAge: "1h",
     setHeaders(res, file) {
       if (file.endsWith(".html")) res.setHeader("Cache-Control", "no-cache");
@@ -747,6 +754,149 @@ app.put(
     res.json(await getSettings());
   })
 );
+
+// ---- SEO: robots, sitemap, indexable product pages ----
+const INDEX_HTML = path.join(__dirname, "public", "index.html");
+
+function htmlEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (c) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[c]);
+}
+
+function absoluteUrl(req, file) {
+  if (!file) return baseUrl(req) + "/images/placeholder.svg";
+  if (/^https?:\/\//i.test(file)) return file;
+  if (file.startsWith("data:")) return baseUrl(req) + "/images/placeholder.svg";
+  return baseUrl(req) + "/" + String(file).replace(/^\/+/, "");
+}
+
+function priceNumber(value) {
+  return Number(String(value || "").replace(/[^\d]/g, "")) || 0;
+}
+
+function renderIndexHtml() {
+  let html = fs.readFileSync(INDEX_HTML, "utf8");
+  const verification = process.env.GOOGLE_SITE_VERIFICATION;
+  if (verification) {
+    html = html.replace(
+      "</head>",
+      `<meta name="google-site-verification" content="${htmlEscape(verification)}">\n</head>`
+    );
+  }
+  return html;
+}
+
+app.get("/", (_req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
+  res.type("html").send(renderIndexHtml());
+});
+
+app.get("/robots.txt", (req, res) => {
+  const origin = baseUrl(req);
+  res
+    .type("text/plain")
+    .send(
+      [
+        "User-agent: *",
+        "Allow: /",
+        "Disallow: /admin",
+        "Disallow: /admin.html",
+        "Disallow: /api/",
+        "",
+        `Sitemap: ${origin}/sitemap.xml`,
+        ""
+      ].join("\n")
+    );
+});
+
+app.get(
+  "/sitemap.xml",
+  h(async (req, res) => {
+    const origin = baseUrl(req);
+    const rows = await all("SELECT id, updated_at FROM products ORDER BY sort_order ASC, created_at ASC");
+    const urls = [
+      `<url><loc>${htmlEscape(origin)}/</loc><changefreq>daily</changefreq><priority>1.0</priority></url>`,
+      ...rows.map((row) => {
+        const lastmod = row.updated_at ? `<lastmod>${String(row.updated_at).slice(0, 10)}</lastmod>` : "";
+        return `<url><loc>${htmlEscape(origin)}/p/${encodeURIComponent(row.id)}</loc>${lastmod}<changefreq>weekly</changefreq><priority>0.8</priority></url>`;
+      })
+    ].join("");
+    res
+      .type("application/xml")
+      .send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls}</urlset>`);
+  })
+);
+
+app.get(
+  "/p/:id",
+  h(async (req, res) => {
+    const row = await get("SELECT * FROM products WHERE id = ?", [req.params.id]);
+    if (!row) {
+      return res
+        .status(404)
+        .type("html")
+        .send('<!doctype html><meta charset="utf-8"><title>Бараа олдсонгүй — KUNI.LOVERS</title><div style="font-family:sans-serif;padding:48px;text-align:center"><h1>Бараа олдсонгүй</h1><p><a href="/">Дэлгүүр рүү буцах</a></p></div>');
+    }
+
+    const product = rowToProduct(row);
+    const origin = baseUrl(req);
+    const url = `${origin}/p/${encodeURIComponent(product.id)}`;
+    const image = absoluteUrl(req, product.images[0]);
+    const title = `${product.name} — ${product.price} | KUNI.LOVERS`;
+    const description = (product.description || "KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл.").slice(0, 158);
+    const sizeLine = product.sizeText ? `Размер: ${product.sizeText}` : "Размер: Instagram DM-ээр лавлана";
+
+    const jsonLd = {
+      "@context": "https://schema.org",
+      "@type": "Product",
+      name: product.name,
+      image: [image],
+      description: product.description || product.name,
+      sku: product.id,
+      category: product.category,
+      brand: { "@type": "Brand", name: "KUNI.LOVERS" },
+      offers: {
+        "@type": "Offer",
+        url,
+        priceCurrency: "MNT",
+        price: priceNumber(product.price),
+        availability: product.soldOut ? "https://schema.org/OutOfStock" : "https://schema.org/InStock",
+        seller: { "@type": "Organization", name: "KUNI.LOVERS" }
+      }
+    };
+
+    let html = renderIndexHtml();
+    html = html
+      .replace(/<title>[\s\S]*?<\/title>/, `<title>${htmlEscape(title)}</title>`)
+      .replace(
+        /<meta name="description" content="[^"]*">/,
+        `<meta name="description" content="${htmlEscape(description)}">`
+      )
+      .replace(/<link rel="canonical" href="[^"]*">/, `<link rel="canonical" href="${htmlEscape(url)}">`)
+      .replace(/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${htmlEscape(title)}">`)
+      .replace(
+        /<meta property="og:description" content="[^"]*">/,
+        `<meta property="og:description" content="${htmlEscape(description)}">`
+      )
+      .replace(/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${htmlEscape(url)}">`)
+      .replace(/<meta property="og:image" content="[^"]*">/, `<meta property="og:image" content="${htmlEscape(image)}">`)
+      .replace("</head>", `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>\n</head>`)
+      .replace(
+        "</body>",
+        `<noscript><div style="max-width:720px;margin:40px auto;padding:0 20px;font-family:Arial,sans-serif"><h1>${htmlEscape(product.name)}</h1><p><b>${htmlEscape(product.price)}</b></p><img src="${htmlEscape(image)}" alt="${htmlEscape(product.name)}" style="max-width:320px;width:100%"><p>${htmlEscape(product.description)}</p><p>${htmlEscape(sizeLine)}</p><p>${htmlEscape(product.availability || "")}</p><p><a href="/">Бүх барааг үзэх</a></p></div></noscript>\n</body>`
+      );
+
+    res.setHeader("Cache-Control", "no-cache");
+    res.type("html").send(html);
+  })
+);
+
+app.get("/product/:id", (req, res) => res.redirect(301, `/p/${encodeURIComponent(req.params.id)}`));
 
 // admin page aliases
 app.get("/admin", (_req, res) => res.sendFile(path.join(__dirname, "public", "admin.html")));

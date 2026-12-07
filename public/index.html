@@ -13,6 +13,24 @@
 <meta property="og:url" content="https://kunilovers.mn/">
 <meta property="og:image" content="https://kunilovers.mn/images/heels_white.jpg">
 <meta name="theme-color" content="#555555">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Store",
+  "name": "KUNI.LOVERS",
+  "url": "https://kunilovers.mn/",
+  "image": "https://kunilovers.mn/images/heels_white.jpg",
+  "description": "KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цагийн дотор, захиалгаар 10–17 хоногт.",
+  "sameAs": ["https://www.instagram.com/kuni.lovers/"],
+  "currenciesAccepted": "MNT",
+  "paymentAccepted": "QPay, Bank transfer",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Улаанбаатар",
+    "addressCountry": "MN"
+  }
+}
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
@@ -532,6 +550,24 @@ function infoBlock(p, payload, extra) {
   </div>`;
 }
 
+function openKhanBank() {
+  const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+  const web = 'https://e.khanbank.com/';
+  if (!isMobile) {
+    window.open(web, '_blank', 'noopener');
+    return;
+  }
+  const fallback = setTimeout(() => { window.location.href = web; }, 1500);
+  const cancel = () => {
+    if (document.hidden) {
+      clearTimeout(fallback);
+      document.removeEventListener('visibilitychange', cancel);
+    }
+  };
+  document.addEventListener('visibilitychange', cancel);
+  window.location.href = 'khanbank://';
+}
+
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
@@ -546,7 +582,10 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <button class="btn" id="claimBtn">Төлсөн — мэдэгдэх</button>
+    <button class="btn" id="payBankBtn">Төлөх — Хаан банк нээх</button>
+    <p class="meta" id="payHint" style="margin-top:8px">Данс, гүйлгээний утгыг хуулж аваад банкны апп дээр шилжүүлэг хийнэ үү. Дараа нь «Төлсөн — мэдэгдэх» дарна.</p>
+    <p class="meta">Апп нээгдэхгүй бол <a href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банкны веб банк</a>.</p>
+    <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
 
@@ -554,6 +593,13 @@ function drawBank(p, r, payload) {
     const cp = ev.target.closest('[data-copy]');
     if (cp) {
       try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'хуулагдлаа'; } catch {}
+      return;
+    }
+    if (ev.target.id === 'payBankBtn') {
+      try { await navigator.clipboard.writeText(r.orderId); } catch {}
+      const hint = $('#payHint');
+      if (hint) hint.textContent = 'Захиалгын дугаар хуулагдлаа. Банкны апп дээр шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
+      openKhanBank();
       return;
     }
     if (ev.target.id === 'claimBtn') {
@@ -656,6 +702,11 @@ async function init() {
       if (site.site.deliveryNote) $('#deliveryNote').textContent = site.site.deliveryNote;
     }
     render();
+    const deep = location.pathname.match(/^\/p\/([^/]+)\/?$/);
+    if (deep) {
+      const id = decodeURIComponent(deep[1]);
+      if (state.products.some(p => p.id === id)) openProduct(id);
+    }
   } catch (err) {
     $('#count').textContent = '';
     $('#grid').innerHTML = `<div class="state"><strong>Холбогдож чадсангүй</strong>${esc(err.message)}</div>`;
