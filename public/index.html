@@ -463,7 +463,7 @@ function drawProduct() {
         ${state.site && state.site.qpayEnabled ? `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options">
           <label class="pay"><input type="radio" name="method" value="qpay" ${prev.method === 'bank' ? '' : 'checked'}><span><b>QPay</b><span>QR уншуулж шууд төлнө</span></span></label>
           <label class="pay"><input type="radio" name="method" value="bank" ${prev.method === 'bank' ? 'checked' : ''}><span><b>Банкны шилжүүлэг</b><span>Данс руу шилжүүлнэ</span></span></label>
-        </div></div>` : `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options"><label class="pay"><input type="radio" name="method" value="bank" checked><span><b>Банкны шилжүүлэг</b><span>Данс руу шилжүүлнэ</span></span></label></div></div>`}
+        </div></div>` : `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options"><label class="pay"><input type="radio" name="method" value="bank" checked><span><b>Банкны шилжүүлэг</b><span>Аль ч банкны аппаар</span></span></label></div></div>`}
         <div id="formMsg"></div>
         <button class="btn" type="submit" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Дууссан' : 'Захиалах'}</button>
       </form>
@@ -582,9 +582,10 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <button class="btn" id="payBankBtn">Төлөх — Хаан банк нээх</button>
+    <p class="meta"><b>Аль ч банкны аппаар</b> дээрх данс руу шилжүүлж болно — Голомт, TDB, Хас, Төрийн банк гэх мэт. Мөнгө хүлээн авагчийн дансанд орно.</p>
+    <button class="btn" id="payBankBtn">Төлөх — Хаан банкны апп нээх</button>
     <p class="meta" id="payHint" style="margin-top:8px">Данс, гүйлгээний утгыг хуулж аваад банкны апп дээр шилжүүлэг хийнэ үү. Дараа нь «Төлсөн — мэдэгдэх» дарна.</p>
-    <p class="meta">Апп нээгдэхгүй бол <a href="https://e.khanbank.com/" target="_blank" rel="noopener">Хаан банкны веб банк</a>.</p>
+    <p class="meta">Өөр банк ашигладаг бол өөрийн банкны аппаа нээж, дээрх данс руу шилжүүлнэ үү. Хаан банкны веб: <a href="https://e.khanbank.com/" target="_blank" rel="noopener">e.khanbank.com</a>.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
