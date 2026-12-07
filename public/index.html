@@ -589,17 +589,68 @@ function readPayState() {
   try { return JSON.parse(raw); } catch { return null; }
 }
 
+function fireIntent(uri) {
+  // A hidden frame lets us try intent:// inside Instagram's WebView without
+  // replacing the page with "ERR_UNKNOWN_URL_SCHEME"; the attempt just fails.
+  try {
+    const f = document.createElement('iframe');
+    f.style.display = 'none';
+    f.src = uri;
+    document.body.appendChild(f);
+    setTimeout(() => { try { f.remove(); } catch {} }, 2000);
+  } catch {}
+}
+
+function openBankApp() {
+  const ua = navigator.userAgent || '';
+  const url = 'https://www.khanbank.com/';
+  const intent = 'intent://www.khanbank.com/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
+    encodeURIComponent(url) + ';end';
+
+  if (/Android/i.test(ua)) {
+    // Chrome / Samsung Internet launch the app straight from intent://.
+    if (!isEmbeddedBrowser()) { window.location.href = intent; return; }
+    // Instagram's WebView ignores intents, so try it silently first and only
+    // show a manual link when the app did not come to the front.
+    fireIntent(intent);
+    setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      const box = $('#appFallback');
+      if (box) box.style.display = 'block';
+    }, 1300);
+    return;
+  }
+
+  if (/iPhone|iPad|iPod/i.test(ua) && isEmbeddedBrowser() && /Instagram/i.test(ua)) {
+    // Instagram's in-app browser never follows Universal Links; Safari does and
+    // shows the "Open in 'Khan Bank'?" prompt right away.
+    window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(url);
+    return;
+  }
+
+  // Safari / iOS: Universal Link → "Open in 'Khan Bank'?" → app.
+  window.location.href = url;
+}
+
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
+  const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
   const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
+    ${mobile
+      ? `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>
+    <div id="appFallback" style="display:none">
+      <p class="meta" style="margin-top:8px">Апп автоматаар нээгдэхгүй бол доорх товчоор нээнэ үү (Instagram дотор апп нээхийг хязгаарладаг).</p>
+      <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
+    </div>`
+      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Хаан банкны сайт нээх →</a>`}
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. Банкны аппаа ашигладаг бол «Данс, дүн, утга хуулах» дараад аппаараа шилжүүлнэ үү.</p>
+    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. Банкны аппаа ашигладаг бол «Хаан банкны апп нээх» дараад шилжүүлнэ үү.</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
@@ -613,7 +664,10 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol class="pay-steps">
-      <li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>
+      ${mobile
+        ? `<li><b>«Хаан банкны апп нээх»</b> дарж, банкны аппаа нээнэ.</li>
+      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>`
+        : `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
       <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
@@ -645,6 +699,15 @@ function drawBank(p, r, payload) {
       const ok = await copyText(cp.dataset.copy);
       cp.textContent = ok ? 'хуулагдлаа' : 'гараар хуулна уу';
       if (ok) markCopied();
+      return;
+    }
+    if (ev.target.id === 'payBankBtn') {
+      const hint = $('#payHint');
+      if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан.';
+      const fb = $('#appFallback');
+      if (fb) fb.style.display = 'none';
+      copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
+      openBankApp();
       return;
     }
     if (ev.target.id === 'copyAllBtn') {
