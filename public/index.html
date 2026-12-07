@@ -551,30 +551,57 @@ function infoBlock(p, payload, extra) {
   </div>`;
 }
 
-function openBankWeb() {
-  const web = 'https://e.khanbank.com/';
-  const w = window.open(web, '_blank', 'noopener');
-  if (!w) window.location.href = web;
+function isEmbeddedBrowser() {
+  const ua = navigator.userAgent || '';
+  return /FBAN|FBAV|FB_IAB|Instagram|Messenger|Line\/|MicroMessenger|KAKAOTALK|LinkedInApp/i.test(ua);
+}
+
+async function copyText(text) {
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.top = '-1000px';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  return ok;
 }
 
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
+  const embedded = isEmbeddedBrowser();
+  const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Банкны шилжүүлэг</h2>
-    <p class="pd-desc">Дараах данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
+    <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
+    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та одоо Messenger / Instagram дотор байна. Асуудалгүй — дансаа хуулаад, утасны <b>банкны аппаа</b> нээж шилжүүлэг хийнэ үү. Банкны веб хуудас нээх шаардлагагүй.</div>` : ''}
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
       <div class="bank-row"><span>Данс</span><b>${esc(b.account || '')}<button class="copy-btn" data-copy="${esc(b.account || '')}">хуулах</button></b></div>
       <div class="bank-row"><span>Хүлээн авагч</span><b>${esc(b.holder || '')}</b></div>
+      <div class="bank-row"><span>Дүн</span><b>${money(r.amount)}<button class="copy-btn" data-copy="${r.amount}">хуулах</button></b></div>
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
+    <ol style="margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)">
+      <li>Данс болон гүйлгээний утгыг <b>хуулах</b> дарж хуулна.</li>
+      <li>Утасныхаа банкны апп (Хаан, Голомт, TDB, Хас, Төрийн…) нээж <b>Шилжүүлэг</b> хийнэ.</li>
+      <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
+    </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <p class="meta"><b>Аль ч банкны аппаар</b> дээрх данс руу шилжүүлж болно — Голомт, TDB, Хас, Төрийн банк гэх мэт. Мөнгө хүлээн авагчийн дансанд орно.</p>
-    <button class="btn" id="payBankBtn">Төлөх — Хаан банкны веб банк нээх</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Утсан дээрээ банкны аппаа нээж (Хаан, Голомт, TDB, Хас, Төрийн…), доорх данс руу шилжүүлнэ үү. Дараа нь «Төлсөн — мэдэгдэх» дарна.</p>
-    <p class="meta">Өөр банк ашигладаг бол өөрийн банкны аппаа нээж, дээрх данс руу шилжүүлнэ үү. Хаан банкны веб: <a href="https://e.khanbank.com/" target="_blank" rel="noopener">e.khanbank.com</a>.</p>
+    <button class="btn" id="payBankBtn" style="margin-top:14px">Данс, дүн, утга хуулах</button>
+    <p class="meta" id="payHint" style="margin-top:8px">Хуулсны дараа банкны аппаа нээж шилжүүлэг хийнэ үү.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
@@ -582,14 +609,16 @@ function drawBank(p, r, payload) {
   $('#modalBody').onclick = async (ev) => {
     const cp = ev.target.closest('[data-copy]');
     if (cp) {
-      try { await navigator.clipboard.writeText(cp.dataset.copy); cp.textContent = 'хуулагдлаа'; } catch {}
+      const ok = await copyText(cp.dataset.copy);
+      cp.textContent = ok ? 'хуулагдлаа' : 'гараар хуулна уу';
       return;
     }
     if (ev.target.id === 'payBankBtn') {
-      try { await navigator.clipboard.writeText(r.orderId); } catch {}
+      const ok = await copyText(fullCopy);
       const hint = $('#payHint');
-      if (hint) hint.textContent = 'Банкны апп эсвэл веб банкаар шилжүүлэг хийгээд, буцаж «Төлсөн — мэдэгдэх» дарна уу.';
-      openBankWeb();
+      if (hint) hint.textContent = ok
+        ? 'Данс, дүн, захиалгын дугаар хуулагдлаа. Одоо банкны аппаа нээж шилжүүлэг хийнэ үү.'
+        : 'Хуулах боломжгүй бол дээрх мэдээллийг гараар бичнэ үү.';
       return;
     }
     if (ev.target.id === 'claimBtn') {
