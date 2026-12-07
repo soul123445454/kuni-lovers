@@ -577,6 +577,40 @@ async function copyText(text) {
   return ok;
 }
 
+function openBankApp() {
+  const ua = navigator.userAgent || '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS = /iPhone|iPad|iPod/i.test(ua);
+  const pkg = 'com.khanbank.retail';
+  const store = 'https://play.google.com/store/apps/details?id=' + pkg;
+
+  // If the app opens, the page becomes hidden -> cancel fallback hint.
+  const timer = setTimeout(() => {
+    if (document.visibilityState === 'visible') {
+      const hint = document.querySelector('#payHint');
+      if (hint) hint.textContent = 'Апп нээгдээгүй бол Play Store-оос «Khan Bank» апп татаж, дараа нь дахин оролдоно уу.';
+    }
+  }, 3200);
+  const onHide = () => {
+    if (document.visibilityState === 'hidden') clearTimeout(timer);
+  };
+  document.addEventListener('visibilitychange', onHide);
+
+  if (isAndroid) {
+    const intent =
+      'intent://#Intent;package=' + pkg +
+      ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER' +
+      ';S.browser_fallback_url=' + encodeURIComponent(store) + ';end';
+    window.location.href = intent;
+    return;
+  }
+  if (isIOS) {
+    window.location.href = 'khanbank://';
+    return;
+  }
+  window.open('https://e.khanbank.com/', '_blank', 'noopener');
+}
+
 function drawBank(p, r, payload) {
   const b = r.bank || {};
   const bankBox = $('#modalBody .pd-info');
@@ -585,7 +619,7 @@ function drawBank(p, r, payload) {
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Банкны шилжүүлэг</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
-    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та одоо Messenger / Instagram дотор байна. Асуудалгүй — дансаа хуулаад, утасны <b>банкны аппаа</b> нээж шилжүүлэг хийнэ үү. Банкны веб хуудас нээх шаардлагагүй.</div>` : ''}
+    ${embedded ? `<div class="alert" style="background:#fff8e6;border:1px solid #f0d9a8;color:#7a5a11;font-size:12.5px;line-height:1.6">Та Messenger / Instagram дотор байна. Доорх товч банкны апп нээнэ. Хэрэв нээгдэхгүй бол баруун дээд ⋯ → <b>«Chrome-оор нээх»</b> дарж дахин оролдоно уу.</div>` : ''}
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
@@ -595,13 +629,14 @@ function drawBank(p, r, payload) {
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol style="margin:14px 0 0;padding-left:18px;font-size:12.5px;line-height:1.9;color:var(--muted)">
-      <li>Данс болон гүйлгээний утгыг <b>хуулах</b> дарж хуулна.</li>
-      <li>Утасныхаа банкны апп (Хаан, Голомт, TDB, Хас, Төрийн…) нээж <b>Шилжүүлэг</b> хийнэ.</li>
+      <li><b>«Хаан банкны апп нээх»</b> дарна — данс, дүн, утга автоматаар хуулагдана.</li>
+      <li>Банкны апп дээр <b>Шилжүүлэг</b> хийж, хуулсан мэдээллийг буулгана.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <button class="btn" id="payBankBtn" style="margin-top:14px">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Хуулсны дараа банкны аппаа нээж шилжүүлэг хийнэ үү.</p>
+    <button class="btn" id="payBankBtn" style="margin-top:14px">Хаан банкны апп нээх →</button>
+    <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
+    <p class="meta" id="payHint" style="margin-top:8px">Товч дармагц банкны апп нээгдэнэ. Данс, дүн, утга автоматаар хуулагдана.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
@@ -614,10 +649,17 @@ function drawBank(p, r, payload) {
       return;
     }
     if (ev.target.id === 'payBankBtn') {
+      await copyText(fullCopy);
+      const hint = $('#payHint');
+      if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан. Шилжүүлэг хийгээд буцаж «Төлсөн — мэдэгдэх» дарна уу.';
+      openBankApp();
+      return;
+    }
+    if (ev.target.id === 'copyAllBtn') {
       const ok = await copyText(fullCopy);
       const hint = $('#payHint');
       if (hint) hint.textContent = ok
-        ? 'Данс, дүн, захиалгын дугаар хуулагдлаа. Одоо банкны аппаа нээж шилжүүлэг хийнэ үү.'
+        ? 'Данс, дүн, захиалгын дугаар хуулагдлаа. Банкны аппаараа шилжүүлэг хийнэ үү.'
         : 'Хуулах боломжгүй бол дээрх мэдээллийг гараар бичнэ үү.';
       return;
     }
