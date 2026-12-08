@@ -602,60 +602,43 @@ function fireIntent(uri) {
   } catch {}
 }
 
-function openBankApp() {
-  const ua = navigator.userAgent || '';
-  // /khanbank/* is the only path the retail app claims in its App Links /
-  // Universal Links manifest (apple-app-site-association). Opening the bare
-  // homepage just shows the bank website, which is exactly what customers
-  // were getting before.
-  const url = 'https://www.khanbank.com/khanbank/';
-  const intent = 'intent://www.khanbank.com/khanbank/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
-    encodeURIComponent(url) + ';end';
+const BANK_APP_URL = 'https://www.khanbank.com/khanbank/';
 
+function bankAppHref() {
+  const ua = navigator.userAgent || '';
   if (/Android/i.test(ua)) {
-    if (!isEmbeddedBrowser()) {
-      // A real browser launches the app straight from intent://.
-      window.location.href = intent;
-      return;
-    }
-    // Instagram's WebView rejects intents, so try silently and, when nothing
-    // happens, hand the phone over to Chrome where the checkout reopens and
-    // the bank app is launched automatically.
-    fireIntent(intent);
+    // Package-targeted intent. A real link tap keeps Chrome's user gesture,
+    // which is what lets it launch the app instead of showing the website.
+    return 'intent://www.khanbank.com/khanbank/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
+      encodeURIComponent(BANK_APP_URL) + ';end';
+  }
+  return BANK_APP_URL;
+}
+
+function handoffToRealBrowser() {
+  const ua = navigator.userAgent || '';
+  if (!state.handoff) return;
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(state.handoff);
     setTimeout(() => {
-      if (document.visibilityState !== 'visible') return;
-      if (state.handoff) {
-        const hostPath = state.handoff.replace(/^https?:\/\//, '');
-        fireIntent('intent://' + hostPath +
-          '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
-          encodeURIComponent(state.handoff) + ';end');
-      }
-      setTimeout(() => {
-        if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState === 'visible') {
         const box = $('#appFallback');
         if (box) box.style.display = 'block';
-      }, 1200);
-    }, 900);
+      }
+    }, 1500);
     return;
   }
-
-  if (/iPhone|iPad|iPod/i.test(ua) && isEmbeddedBrowser()) {
-    // Instagram never follows Universal Links. Opening the checkout in Safari
-    // makes iOS show the "Open in 'Khan Bank'?" prompt right away.
-    if (state.handoff) {
-      window.location.href = 'instagram://extbrowser/?url=' + encodeURIComponent(state.handoff);
-      setTimeout(() => {
-        if (document.visibilityState === 'visible') {
-          const box = $('#appFallback');
-          if (box) box.style.display = 'block';
-        }
-      }, 1400);
-      return;
-    }
+  if (/Android/i.test(ua)) {
+    const hostPath = state.handoff.replace(/^https?:\/\//, '');
+    fireIntent('intent://' + hostPath +
+      '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' +
+      encodeURIComponent(state.handoff) + ';end');
+    setTimeout(() => {
+      if (document.visibilityState !== 'visible') return;
+      const box = $('#appFallback');
+      if (box) box.style.display = 'block';
+    }, 1300);
   }
-
-  // Safari / mobile browsers: Universal Link → "Open in 'Khan Bank'?" → app.
-  window.location.href = url;
 }
 
 function drawBank(p, r, payload) {
@@ -672,14 +655,14 @@ function drawBank(p, r, payload) {
     color: state.color || '',
     customerName: payload.customerName || '',
     phone: payload.phone || ''
-  })) + '&go=bank';
+  })) + '&handoff=1';
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
     <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
     <a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
     ${mobile
-      ? `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>
+      ? `<a class="btn ghost" id="payBankBtn" href="${bankAppHref()}">Хаан банкны апп нээх →</a>
     <div id="appFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Instagram дотор апп шууд нээхийг хязгаарладаг. Дээд талын <b>⋯</b> → <b>«Open in browser»</b> дарж нээгээд, «Хаан банкны апп нээх» дарна уу.</p>
       <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/khanbank/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
@@ -739,13 +722,14 @@ function drawBank(p, r, payload) {
       if (ok) markCopied();
       return;
     }
-    if (ev.target.id === 'payBankBtn') {
-      const hint = $('#payHint');
-      if (hint) hint.textContent = 'Банкны апп нээгдэж байна… Данс, дүн, утга хуулагдсан.';
-      const fb = $('#appFallback');
-      if (fb) fb.style.display = 'none';
+    if (ev.target.closest('#payBankBtn')) {
       copyText(fullCopy).then((ok) => { if (ok) markCopied(); }).catch(() => {});
-      openBankApp();
+      if (isEmbeddedBrowser()) {
+        ev.preventDefault();
+        const fb = $('#appFallback');
+        if (fb) fb.style.display = 'none';
+        handoffToRealBrowser();
+      }
       return;
     }
     if (ev.target.id === 'copyAllBtn') {
@@ -858,7 +842,6 @@ async function init() {
 
     const resume = readPayState();
     if (resume && resume.orderId) {
-      const goBank = new URLSearchParams(location.search).get('go') === 'bank';
       state.color = resume.color || '';
       state.size = resume.size || '';
       const rp = { name: resume.productName || 'Захиалга', price: money(resume.amount || 0) };
@@ -867,7 +850,6 @@ async function init() {
       drawBank(rp, { orderId: resume.orderId, amount: resume.amount, bank: resume.bank || {} },
         { customerName: resume.customerName || '', phone: resume.phone || '' });
       try { history.replaceState(null, '', '/'); } catch {}
-      if (goBank) setTimeout(() => { try { openBankApp(); } catch {} }, 500);
       return;
     }
 
