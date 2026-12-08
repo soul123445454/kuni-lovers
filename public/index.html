@@ -604,8 +604,12 @@ function fireIntent(uri) {
 
 function openBankApp() {
   const ua = navigator.userAgent || '';
-  const url = 'https://www.khanbank.com/';
-  const intent = 'intent://www.khanbank.com/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
+  // /khanbank/* is the only path the retail app claims in its App Links /
+  // Universal Links manifest (apple-app-site-association). Opening the bare
+  // homepage just shows the bank website, which is exactly what customers
+  // were getting before.
+  const url = 'https://www.khanbank.com/khanbank/';
+  const intent = 'intent://www.khanbank.com/khanbank/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
     encodeURIComponent(url) + ';end';
 
   if (/Android/i.test(ua)) {
@@ -678,11 +682,13 @@ function drawBank(p, r, payload) {
       ? `<button class="btn ghost" id="payBankBtn">Хаан банкны апп нээх →</button>
     <div id="appFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Instagram дотор апп шууд нээхийг хязгаарладаг. Дээд талын <b>⋯</b> → <b>«Open in browser»</b> дарж нээгээд, «Хаан банкны апп нээх» дарна уу.</p>
-      <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
+      <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/khanbank/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
     </div>`
-      : `<a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/" target="_blank" rel="noopener">Хаан банкны сайт нээх →</a>`}
+      : ''}
     <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. Банкны аппаа ашигладаг бол «Хаан банкны апп нээх» дараад шилжүүлнэ үү.</p>
+    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. ${mobile
+      ? 'Апп нээгдэхгүй бол «Хаан банк онлайн нэвтрэх»-ээр нэвтэрч шилжүүлнэ үү.'
+      : 'Компьютер дээр банкны апп байхгүй — «Хаан банк онлайн нэвтрэх»-ээр вебээр шилжүүлнэ үү.'}</p>
     <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
