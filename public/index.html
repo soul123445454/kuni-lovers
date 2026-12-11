@@ -20,7 +20,7 @@
   "name": "KUNI.LOVERS",
   "url": "https://kunilovers.mn/",
   "image": "https://kunilovers.mn/images/heels_white.jpg",
-  "description": "KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цагийн дотор, захиалгаар 10–17 хоногт.",
+  "description": "KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. QPay эсвэл банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цагийн дотор, захиалгаар 9 хоногт.",
   "sameAs": ["https://www.instagram.com/kuni.lovers/"],
   "currenciesAccepted": "MNT",
   "paymentAccepted": "QPay, Bank transfer",
@@ -253,7 +253,7 @@ nav a:hover{color:#111}
 
 <section class="delivery" aria-label="Хүргэлтийн мэдээлэл">
   <div class="delivery-in">
-    <span>🚚 <span id="deliveryNote"><b>Хүргэлт</b> 24–72 цагийн дотор · <b>Захиалгаар</b> 10–17 хоногт очно</span></span>
+    <span>🚚 <span id="deliveryNote"><b>Хүргэлт</b> 24–72 цагийн дотор · <b>Захиалгаар</b> 9 хоногт ирнэ</span></span>
     <span class="delivery-sep" aria-hidden="true"></span>
     <span>Улаанбаатар хотын дотор</span>
   </div>
@@ -342,7 +342,7 @@ const state = {
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const money = (n) => Number(n || 0).toLocaleString('mn-MN') + '₮';
-const deliveryText = () => (state.site && state.site.site && state.site.site.deliveryNote) || 'Хүргэлт 24–72 цагийн дотор. Захиалгаар 10–17 хоногт очно.';
+const deliveryText = () => (state.site && state.site.site && state.site.site.deliveryNote) || 'Хүргэлт 24–72 цагийн дотор. Захиалгаар 9 хоногт ирнэ.';
 
 function img(path) {
   if (!path) return '/images/placeholder.svg';
@@ -602,17 +602,43 @@ function fireIntent(uri) {
   } catch {}
 }
 
-const BANK_APP_URL = 'https://www.khanbank.com/khanbank/';
+function bankProfile(bank) {
+  const b = bank || (state.site && state.site.bank) || {};
+  const name = String(b.name || '');
+  const n = name.toLowerCase();
+  if (n.includes('tdb') || n.includes('худалдаа') || n.includes('хөгжил') || n.includes('trade')) {
+    return {
+      short: 'TDB',
+      pkg: 'mn.tdb.pay',
+      scheme: 'tdbbank',
+      web: 'https://etdbm.mn/',
+      ios: 'tdbbank://'
+    };
+  }
+  if (n.includes('хаан') || n.includes('khan')) {
+    return {
+      short: 'Хаан банк',
+      pkg: 'com.khanbank.retail',
+      scheme: 'khanbank',
+      web: 'https://e.khanbank.com/',
+      ios: 'https://www.khanbank.com/khanbank/'
+    };
+  }
+  return { short: name || 'Банк', pkg: '', scheme: '', web: 'https://etdbm.mn/', ios: 'https://etdbm.mn/' };
+}
 
-function bankAppHref() {
+function bankAppHref(bank) {
+  const b = bankProfile(bank);
   const ua = navigator.userAgent || '';
-  if (/Android/i.test(ua)) {
+  if (/Android/i.test(ua) && b.pkg) {
     // Package-targeted intent. A real link tap keeps Chrome's user gesture,
     // which is what lets it launch the app instead of showing the website.
-    return 'intent://www.khanbank.com/khanbank/#Intent;scheme=https;package=com.khanbank.retail;S.browser_fallback_url=' +
-      encodeURIComponent(BANK_APP_URL) + ';end';
+    return 'intent://#Intent;package=' + b.pkg +
+      ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=' +
+      encodeURIComponent(b.web) + ';end';
   }
-  return BANK_APP_URL;
+  if (/iPhone|iPad|iPod/i.test(ua)) return b.ios || b.web;
+  return b.web;
 }
 
 function handoffToRealBrowser() {
@@ -643,9 +669,10 @@ function handoffToRealBrowser() {
 
 function drawBank(p, r, payload) {
   const b = r.bank || {};
+  const prof = bankProfile(b);
   const bankBox = $('#modalBody .pd-info');
   const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent || '');
-  const fullCopy = `Данс: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
+  const fullCopy = `IBAN: ${b.account || ''}\nДүн: ${r.amount}\nГүйлгээний утга: ${r.orderId}`;
   state.handoff = location.origin + '/?pay=' + encodeURIComponent(JSON.stringify({
     orderId: r.orderId,
     amount: r.amount,
@@ -658,42 +685,42 @@ function drawBank(p, r, payload) {
   })) + '&handoff=1';
   bankBox.innerHTML = `<div class="eyebrow">Захиалга баталгаажлаа</div>
     <h2>Төлбөр төлөх</h2>
-    <p class="pd-desc">Доорх данс руу <b>${money(r.amount)}</b> шилжүүлж, захиалгын дугаараа гүйлгээний утганд бичнэ үү.</p>
+    <p class="pd-desc">Доорх <b>IBAN данс</b> руу <b>${money(r.amount)}</b> шилжүүлж, гүйлгээний утганд захиалгын дугаараа бичнэ үү. <b>Аль ч банкны апп-аас</b> шилжүүлж болно.</p>
     ${infoBlock(p, payload, `<br>Захиалгын №: <b>${esc(r.orderId)}</b>`)}
-    <a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="https://e.khanbank.com/">Хаан банк онлайн нэвтрэх →</a>
+    <a class="btn" id="webBankBtn" style="text-align:center;margin-top:14px" href="${esc(prof.web)}">${esc(prof.short)} онлайн нэвтрэх →</a>
     ${mobile
-      ? `<a class="btn ghost" id="payBankBtn" href="${bankAppHref()}">Хаан банкны апп нээх →</a>
+      ? `<a class="btn ghost" id="payBankBtn" href="${esc(bankAppHref(b))}">${esc(prof.short)} апп нээх →</a>
     <div id="appFallback" style="display:none">
-      <p class="meta" style="margin-top:8px">Instagram дотор апп шууд нээхийг хязгаарладаг. Дээд талын <b>⋯</b> → <b>«Open in browser»</b> дарж нээгээд, «Хаан банкны апп нээх» дарна уу.</p>
-      <a class="btn ghost" style="text-align:center" href="https://www.khanbank.com/khanbank/" target="_blank" rel="noopener">Khan Bank апп нээх →</a>
+      <p class="meta" style="margin-top:8px">Instagram дотор апп шууд нээхийг хязгаарладаг. Дээд талын <b>⋯</b> → <b>«Open in browser»</b> дарж нээгээд, «${esc(prof.short)} апп нээх» дарна уу.</p>
+      <a class="btn ghost" style="text-align:center" href="${esc(prof.web)}" target="_blank" rel="noopener">${esc(prof.short)} онлайн нээх →</a>
     </div>`
       : ''}
-    <button class="btn ghost" id="copyAllBtn">Данс, дүн, утга хуулах</button>
-    <p class="meta" id="payHint" style="margin-top:8px">Данс, дүн, гүйлгээний утга автоматаар хуулагдсан. ${mobile
-      ? 'Апп нээгдэхгүй бол «Хаан банк онлайн нэвтрэх»-ээр нэвтэрч шилжүүлнэ үү.'
-      : 'Компьютер дээр банкны апп байхгүй — «Хаан банк онлайн нэвтрэх»-ээр вебээр шилжүүлнэ үү.'}</p>
-    <div class="alert ok" id="copyState" style="display:none">Данс, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
+    <button class="btn ghost" id="copyAllBtn">IBAN, дүн, утга хуулах</button>
+    <p class="meta" id="payHint" style="margin-top:8px">IBAN, дүн, гүйлгээний утга автоматаар хуулагдсан. ${mobile
+      ? `Апп нээгдэхгүй бол «${esc(prof.short)} онлайн нэвтрэх»-ээр шилжүүлнэ үү.`
+      : 'Компьютер дээр банкны апп байхгүй — онлайн нэвтрэх эсвэл өөрийн банкны апп-аар шилжүүлнэ үү.'}</p>
+    <div class="alert ok" id="copyState" style="display:none">IBAN, дүн, утга <b>хуулагдлаа</b> ✓ Банкны аппаа нээж Paste хийхэд л хангалттай.</div>
     <div id="copyFallback" style="display:none">
       <p class="meta" style="margin-top:8px">Урт дараад <b>Copy</b> дарж хуулна уу:</p>
       <textarea id="copyFallbackArea" readonly rows="3" style="width:100%;font-size:12px;line-height:1.6;border:1px solid #ddd;border-radius:8px;padding:10px;background:#fff;color:#222;resize:none"></textarea>
     </div>
     <div class="summary">
       <div class="bank-row"><span>Банк</span><b>${esc(b.name || '')}</b></div>
-      <div class="bank-row"><span>Данс</span><b>${esc(b.account || '')}<button class="copy-btn" data-copy="${esc(b.account || '')}">хуулах</button></b></div>
+      <div class="bank-row"><span>IBAN</span><b>${esc(b.account || '')}<button class="copy-btn" data-copy="${esc(b.account || '')}">хуулах</button></b></div>
       <div class="bank-row"><span>Хүлээн авагч</span><b>${esc(b.holder || '')}</b></div>
       <div class="bank-row"><span>Дүн</span><b>${money(r.amount)}<button class="copy-btn" data-copy="${r.amount}">хуулах</button></b></div>
       <div class="bank-row"><span>Гүйлгээний утга</span><b>${esc(r.orderId)}<button class="copy-btn" data-copy="${esc(r.orderId)}">хуулах</button></b></div>
     </div>
     <ol class="pay-steps">
       ${mobile
-        ? `<li><b>«Хаан банкны апп нээх»</b> дарж, банкны аппаа нээнэ.</li>
-      <li>Апп нээгдэхгүй бол <b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>`
-        : `<li><b>«Хаан банк онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
-      <li><b>Шилжүүлэг</b> хийж, хуулагдсан данс, дүн, утгыг <b>Paste</b> хийнэ.</li>
+        ? `<li><b>«${esc(prof.short)} апп нээх»</b> дарж, банкны аппаа нээнэ.</li>
+      <li>Апп нээгдэхгүй бол <b>«${esc(prof.short)} онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үг эсвэл Passkey-ээр орно.</li>`
+        : `<li><b>«${esc(prof.short)} онлайн нэвтрэх»</b> дарж, нэвтрэх нэр, нууц үгээрээ орно.</li>`}
+      <li><b>Шилжүүлэг</b> хийж, хуулагдсан IBAN, дүн, утгыг <b>Paste</b> хийнэ.</li>
       <li>Буцаж ирээд <b>«Төлсөн — мэдэгдэх»</b> дарна.</li>
     </ol>
     <p class="meta" style="margin-top:10px">${esc(b.note || '')}</p>
-    <p class="meta">Өөр банк (Голомт, TDB, Хас, Төрийн…) ашигладаг бол мэдээллээ хуулаад өөрийн банкны аппаар шилжүүлнэ үү.</p>
+    <p class="meta"><b>Бүх банкаар шилжүүлж болно.</b> Хаан, Голомт, Хас, Төрийн, Богд, Мост зэрэг аль ч банкны апп-аас дээрх IBAN руу шилжүүлнэ. «IBAN хуулах» дарж Paste хийнэ үү.</p>
     <button class="btn ghost" id="claimBtn">Төлсөн — мэдэгдэх</button>
     <a class="btn ghost" style="text-align:center" href="https://ig.me/m/kuni.lovers" target="_blank" rel="noopener">Instagram-аар холбогдох</a>
     <div id="claimMsg"></div>`;
@@ -736,7 +763,7 @@ function drawBank(p, r, payload) {
       const ok = await copyText(fullCopy);
       if (ok) markCopied(); else showFallback();
       const hint = $('#payHint');
-      if (hint && ok) hint.textContent = 'Данс, дүн, захиалгын дугаар хуулагдлаа. Банкны аппаараа шилжүүлэг хийнэ үү.';
+      if (hint && ok) hint.textContent = 'IBAN, дүн, захиалгын дугаар хуулагдлаа. Банкны аппаараа шилжүүлэг хийнэ үү.';
       return;
     }
     if (ev.target.id === 'claimBtn') {
