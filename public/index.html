@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>KUNI.LOVERS — Онлайн дэлгүүр</title>
-<meta name="description" content="KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай.">
+<title>KUNI.LOVERS — AI-аар куратласан онлайн дэлгүүр</title>
+<meta name="description" content="KUNI.LOVERS онлайн дэлгүүр — AI-аар куратласан хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цаг, захиалгаар 9 хоног.">
 <link rel="canonical" href="https://kunilovers.mn/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="KUNI.LOVERS">
-<meta property="og:title" content="KUNI.LOVERS — Онлайн дэлгүүр">
-<meta property="og:description" content="KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай.">
+<meta property="og:title" content="KUNI.LOVERS — AI-аар куратласан онлайн дэлгүүр">
+<meta property="og:description" content="AI-аар куратласан хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цаг, захиалгаар 9 хоног.">
 <meta property="og:url" content="https://kunilovers.mn/">
 <meta property="og:image" content="https://kunilovers.mn/images/heels_white.jpg">
 <meta name="theme-color" content="#070707">
@@ -20,7 +20,7 @@
   "name": "KUNI.LOVERS",
   "url": "https://kunilovers.mn/",
   "image": "https://kunilovers.mn/images/heels_white.jpg",
-  "description": "KUNI.LOVERS онлайн дэлгүүр — хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цагийн дотор, захиалгаар 9 хоногт.",
+  "description": "KUNI.LOVERS онлайн дэлгүүр — AI-аар куратласан хувцас, гутал, гоёл. Банкны шилжүүлгээр захиалаарай. Хүргэлт 24–72 цагийн дотор, захиалгаар 9 хоногт.",
   "sameAs": ["https://www.instagram.com/kuni.lovers/"],
   "currenciesAccepted": "MNT",
   "paymentAccepted": "Bank transfer",
@@ -229,19 +229,19 @@ nav a:hover{color:#111}
    AI DARK / RED THEME — appended overrides
    ============================================================ */
 :root{
-  --bg:#060607;--bg2:#0b0b0e;--panel:rgba(255,255,255,.045);--panel2:#101014;
+  --bg:#0a0305;--bg2:#12050a;--panel:rgba(255,43,69,.05);--panel2:#14060b;
   --ink:#f4f4f6;--muted:#9a9aa5;--muted2:#6f6f7a;
   --line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.16);--line-red:rgba(255,43,69,.38);
   --red:#ff2b45;--red2:#ff5c70;--red-deep:#8f0016;--red-glow:rgba(255,43,69,.4);
-  --dark:#ff2b45;--paper:#060607;--white:#fff;--ok:#57e389;--danger:#ff6b7d;
+  --dark:#ff2b45;--paper:#0a0305;--white:#fff;--ok:#57e389;--danger:#ff6b7d;
   --font-display:'Syne',sans-serif;--font-body:'Space Grotesk',sans-serif;--font-mono:'JetBrains Mono',monospace;
 }
 html{background:var(--bg)}
 body{
   background:
-    radial-gradient(1000px 700px at 88% -12%,rgba(255,43,69,.22),transparent 62%),
-    radial-gradient(800px 600px at -12% 18%,rgba(143,0,22,.22),transparent 62%),
-    linear-gradient(180deg,#08080a 0%,#050506 45%,#070709 100%);
+    radial-gradient(1000px 700px at 88% -12%,rgba(255,43,69,.28),transparent 62%),
+    radial-gradient(800px 600px at -12% 18%,rgba(143,0,22,.34),transparent 62%),
+    linear-gradient(180deg,#150409 0%,#070203 45%,#120307 100%);
   color:var(--ink);font-family:var(--font-body);letter-spacing:.01em;
 }
 body::before{
@@ -279,7 +279,7 @@ a,button,input,textarea,select{font-family:inherit}
 header{
   position:sticky;top:0;z-index:40;max-width:none;margin:0;
   padding:15px max(22px,5vw);display:flex;justify-content:space-between;align-items:center;gap:18px;
-  border-bottom:1px solid var(--line);background:rgba(6,6,8,.78);
+  border-bottom:1px solid var(--line);background:rgba(10,3,6,.8);
   backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
 }
 .logo{font:800 22px/1 var(--font-display);letter-spacing:.1em;color:#fff;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
@@ -313,7 +313,7 @@ nav a:hover{color:#fff}
 .hero-frame::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(255,43,69,.12),transparent 35%,rgba(0,0,0,.55) 100%);pointer-events:none}
 .hero-frame img{width:100%;height:clamp(360px,46vw,560px);object-fit:cover;object-position:center top;filter:saturate(.75) contrast(1.08);transform:scale(1.02);border-radius:0}
 .hero-scan{position:absolute;z-index:2;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 24px var(--red);animation:heroScan 5s linear infinite;pointer-events:none}
-.hero-chip{position:absolute;z-index:3;left:14px;bottom:14px;font:500 9px var(--font-mono);letter-spacing:.18em;color:#fff;background:rgba(6,6,8,.72);border:1px solid var(--line-red);border-radius:999px;padding:8px 12px;backdrop-filter:blur(8px)}
+.hero-chip{position:absolute;z-index:3;right:14px;bottom:14px;font:500 9px var(--font-mono);letter-spacing:.18em;color:#fff;background:rgba(6,6,8,.72);border:1px solid var(--line-red);border-radius:999px;padding:8px 12px;backdrop-filter:blur(8px)}
 .floating-tag{position:absolute;z-index:4;font:500 9px var(--font-mono);letter-spacing:.14em;color:#ffb3bd;background:rgba(12,12,16,.86);border:1px solid var(--line-red);border-radius:8px;padding:8px 11px;backdrop-filter:blur(8px);box-shadow:0 12px 40px -18px var(--red-glow)}
 .tag-1{right:-10px;top:26px;transform:rotate(4deg)}
 .tag-2{left:-14px;bottom:44px;transform:rotate(-5deg)}
@@ -356,7 +356,7 @@ nav a:hover{color:#fff}
 
 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .card{
-  background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.015));
+  background:linear-gradient(180deg,rgba(255,55,80,.07),rgba(255,255,255,.012));
   border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column;
   position:relative;transition:transform .3s,border-color .3s,box-shadow .3s;backdrop-filter:blur(10px);
 }
@@ -527,6 +527,14 @@ nav a:hover{color:#fff}
   .grid{grid-template-columns:1fr}
   .photo-wrap{aspect-ratio:4/5}
 }
+
+/* warm dark-red surfaces */
+.modal,.pd-info{background:#12050a}
+.pd-media,.pd-media img.main{background:#0a0204}
+.hero-frame,.search,.pay,.qr,.summary,.field input,.field select,.field textarea{background:#16070d}
+.pay:has(input:checked){background:#1d0811}
+.field input:focus,.field select:focus,.field textarea:focus{background:#1b0810}
+.card-body{background:linear-gradient(180deg,rgba(255,43,69,.015),transparent)}
 </style>
 </head>
 <body>
