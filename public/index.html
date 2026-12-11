@@ -467,7 +467,7 @@ function drawProduct() {
         <div class="field"><label for="cNote">Тэмдэглэл (заавал бус)</label><textarea id="cNote" name="note" placeholder="Хүргэлт, хаяг, нэмэлт хүсэлт…">${esc(prev.note)}</textarea></div>
         ${state.site && state.site.qpayEnabled ? `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options">
           <label class="pay"><input type="radio" name="method" value="qpay" ${prev.method === 'bank' ? '' : 'checked'}><span><b>QPay</b><span>QR уншуулж шууд төлнө</span></span></label>
-          <label class="pay"><input type="radio" name="method" value="bank" ${prev.method === 'bank' ? 'checked' : ''}><span><b>Банкны шилжүүлэг</b><span>Данс руу шилжүүлнэ</span></span></label>
+          <label class="pay"><input type="radio" name="method" value="bank" ${prev.method === 'bank' ? 'checked' : ''}><span><b>Банкны шилжүүлэг</b><span>IBAN руу шилжүүлнэ</span></span></label>
         </div></div>` : `<div class="field"><label>Төлбөрийн хэлбэр</label><div class="pay-options"><label class="pay"><input type="radio" name="method" value="bank" checked><span><b>Банкны шилжүүлэг</b><span>Аль ч банкны аппаар</span></span></label></div></div>`}
         <div id="formMsg"></div>
         <button class="btn" type="submit" ${p.soldOut ? 'disabled' : ''}>${p.soldOut ? 'Дууссан' : 'Захиалах'}</button>
@@ -612,7 +612,9 @@ function bankProfile(bank) {
       pkg: 'mn.tdb.pay',
       scheme: 'tdbbank',
       web: 'https://etdbm.mn/',
-      ios: 'tdbbank://'
+      ios: 'tdbbank://wallet',
+      androidScheme: true,
+      androidPath: 'wallet'
     };
   }
   if (n.includes('хаан') || n.includes('khan')) {
@@ -621,21 +623,23 @@ function bankProfile(bank) {
       pkg: 'com.khanbank.retail',
       scheme: 'khanbank',
       web: 'https://e.khanbank.com/',
-      ios: 'https://www.khanbank.com/khanbank/'
+      ios: 'https://www.khanbank.com/khanbank/',
+      androidScheme: false
     };
   }
-  return { short: name || 'Банк', pkg: '', scheme: '', web: 'https://etdbm.mn/', ios: 'https://etdbm.mn/' };
+  return { short: name || 'Банк', pkg: '', scheme: '', web: 'https://etdbm.mn/', ios: 'https://etdbm.mn/', androidScheme: true };
 }
 
 function bankAppHref(bank) {
   const b = bankProfile(bank);
   const ua = navigator.userAgent || '';
   if (/Android/i.test(ua) && b.pkg) {
-    // Package-targeted intent. A real link tap keeps Chrome's user gesture,
-    // which is what lets it launch the app instead of showing the website.
-    return 'intent://#Intent;package=' + b.pkg +
-      ';action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;S.browser_fallback_url=' +
-      encodeURIComponent(b.web) + ';end';
+    // A real link tap keeps Chrome's user gesture, which is what lets it
+    // launch the app instead of showing the website. TDB exposes a
+    // BROWSABLE "tdbbank" scheme; Khan Bank exposes https App Links.
+    const data = b.androidScheme ? 'intent://' + (b.androidPath || 'open') + '/#Intent;scheme=' + b.scheme : 'intent://www.khanbank.com/khanbank/#Intent;scheme=https';
+    return data + ';package=' + b.pkg +
+      ';S.browser_fallback_url=' + encodeURIComponent(b.web) + ';end';
   }
   if (/iPhone|iPad|iPod/i.test(ua)) return b.ios || b.web;
   return b.web;
